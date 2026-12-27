@@ -798,6 +798,7 @@ mod tests {
     #[test]
     fn a_token_that_was_typed_before_the_question() {
         let (mut person, tty) = pty();
+        let _open = tty.try_clone().unwrap(); // a terminal that no program has open gives nothing more to read
         person.write_all(b"too-early-1234\n").unwrap();
         let got = std::thread::spawn(move || secret_on(&Ctx::background(), "Token: ", &tty));
         read_to(&mut person, "Token: ");
