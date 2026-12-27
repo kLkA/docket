@@ -8,6 +8,7 @@ instead of your tracker. `--demo=vikunja`, `--demo=kanboard` and `--demo=linear`
 and it starts fresh with each command, so a change is gone when the command ends. The hashes and
 times in your output will differ from the ones here.
 
+- [Installing](#installing)
 - [Logging in](#logging-in)
 - [Profiles](#profiles)
 - [Projects](#projects)
@@ -26,6 +27,7 @@ times in your output will differ from the ones here.
 - [Attaching a file](#attaching-a-file)
 - [Rules for a project](#rules-for-a-project)
 - [Confirming a plan](#confirming-a-plan)
+  - [Confirming with candor](#confirming-with-candor)
 - [If the issue has changed](#if-the-issue-has-changed)
 - [If the connection breaks](#if-the-connection-breaks)
 - [Errors and exit status](#errors-and-exit-status)
@@ -38,6 +40,19 @@ times in your output will differ from the ones here.
 - [Files on your computer](#files-on-your-computer)
 - [Troubleshooting](#troubleshooting)
 - [Updating and removing](#updating-and-removing)
+
+## Installing
+
+The installer puts the newest release into `~/.local/bin` after a check of its SHA-256 checksum. If this folder is not in
+your `PATH`, it prints the line to add. To read the script before you run it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kLkA/docket/main/install.sh -o install.sh
+less install.sh
+sh install.sh
+```
+
+[Updating and removing](#updating-and-removing) shows how to choose a version or a folder.
 
 ## Logging in
 
@@ -803,6 +818,8 @@ server, and you answer for everything else:
 The entry goes by the name of the profile. Whoever can change `~/.config/docket/profiles.yaml` can point this name to another address, so a careful
 program also looks at `account.site` in the plan.
 
+### Confirming with candor
+
 A ready program for this is `candor-confirm` of [candor](https://github.com/kLkA/candor). It shows the plan in a second terminal and asks
 there, so `docket apply` can run without a terminal, for example under an AI agent. Any other program with the exit statuses above does as well,
 and docket does not need candor. After [the installation of candor](https://github.com/kLkA/candor#installation) you make a key once and write
@@ -835,6 +852,8 @@ docket --demo plan comment DEMO-1 --text "The fix is in version 1.4." --json > p
 candor-approve sign plan.json --key ~/.config/candor/ana.key --as ana --for 10m > approval.json
 docket --demo apply <hash> --approval approval.json
 ```
+
+### Who can change the settings
 
 If `/etc/docket/settings.json` exists, it is used instead of the file in your home folder. There is
 no flag and no variable for another place, so that a script or an agent cannot choose another
@@ -1005,6 +1024,13 @@ there.
 
 Use `--text-file` or `--description-file` for texts, because other users can see command arguments
 in the process list.
+
+The JSON and the exit status also connect docket with other tools. This line opens a task in a tab group of the browser, with
+[marshal](https://github.com/kLkA/marshal):
+
+```sh
+docket show DEMO-1 --json | jq -r .link | xargs marshal open --group Tasks
+```
 
 `docket completion bash`, `zsh` or `fish` prints a completion script. For bash put this into
 `~/.bashrc`, and for zsh put `source <(docket completion zsh)` into `~/.zshrc`:
