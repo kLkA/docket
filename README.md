@@ -28,8 +28,8 @@ In all four you can:
 * link two tasks, and attach a file
 * create, change and delete a project (in Linear a team)
 
-The tests on real servers were made with the first version of docket, which was written in Go. The Rust version was
-tested only on the invented servers so far.
+Vikunja and Kanboard were tried on real servers with the first version of docket, which was written in Go. The Rust
+version has read a real Jira site, and everything else in it was tested only on invented servers so far.
 
 Other trackers, such as GitHub Issues, GitLab and Trello, are not supported now, and Jira Data Center is not either, because its
 API is different. You can [write a module](docs/new-module.md) for your tracker.

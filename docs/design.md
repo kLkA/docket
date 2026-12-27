@@ -138,7 +138,8 @@ This part is about Jira. The module for Linear was built from the documentation 
 [its page](trackers/linear.md#what-the-documentation-does-not-say) has the open points.
 
 The fake follows the public documentation. Reading (`show`, `search`, `changelog` and `check`) was tried on one real site of Jira Cloud, on
-28 issues. No write was ever made on a real site. The two answers that come from
+28 issues. The Rust version read tasks, comments, history, search and people on a real site too, and each of the 45 answers was equal to the one of
+the first version in Go. No write was ever made on a real site. The two answers that come from
 public questions and issues need a check with a real token.
 These points also need one:
 
