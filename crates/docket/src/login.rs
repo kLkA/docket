@@ -479,7 +479,7 @@ impl Dialog for NewLogin<'_> {
             }
             "token" if !x.token_command.is_empty() => vec![],
             "token" => {
-                let link = Some(("Create a token", token_url.to_string())).filter(|_| !token_url.is_empty());
+                let link = (!token_url.is_empty()).then_some(("Create a token", token_url.to_string()));
                 vec![Question { description: token.into(), link, to: self.endpoint(&x), required: true, ..Question::new("token", Kind::Secret, "Token") }]
             }
             _ => vec![Question { default: self.proposed(a), max: 31, ..Question::new("name", Kind::Text, "Name of the profile") }],
