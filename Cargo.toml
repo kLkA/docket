@@ -6,19 +6,19 @@ members = ["crates/*"]
 name = "docket"
 
 [workspace.package]
-version = "0.0.3"
+version = "0.0.4"
 edition = "2021"
 rust-version = "1.86"
 license = "MIT"
 repository = "https://github.com/kLkA/docket"
 
 [workspace.dependencies]
-docket-base = { path = "crates/docket-base", version = "0.0.3" }
-docket-core = { path = "crates/docket-core", version = "0.0.3" }
-docket-jira = { path = "crates/docket-jira", version = "0.0.3" }
-docket-vikunja = { path = "crates/docket-vikunja", version = "0.0.3" }
-docket-kanboard = { path = "crates/docket-kanboard", version = "0.0.3" }
-docket-linear = { path = "crates/docket-linear", version = "0.0.3" }
+docket-base = { path = "crates/docket-base", version = "0.0.4" }
+docket-core = { path = "crates/docket-core", version = "0.0.4" }
+docket-jira = { path = "crates/docket-jira", version = "0.0.4" }
+docket-vikunja = { path = "crates/docket-vikunja", version = "0.0.4" }
+docket-kanboard = { path = "crates/docket-kanboard", version = "0.0.4" }
+docket-linear = { path = "crates/docket-linear", version = "0.0.4" }
 
 # rustls takes the provider ring, because the other one needs a long build of C code.
 ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "platform-verifier", "gzip"] }

@@ -22,6 +22,8 @@ struct Notes {
     broken: Arc<AtomicBool>,
     /// The address that gets the secret.
     to: String,
+    /// The page where the person gets the token, when it is another one.
+    page: Option<String>,
 }
 
 impl Dialog for Notes {
@@ -44,7 +46,11 @@ impl Dialog for Notes {
                 }
                 out
             }
-            "token" => vec![Question { to: self.to.clone(), link: Some(("Create one", "https://a.example/tokens".into())), ..Question::new("token", Kind::Secret, "Token") }],
+            "token" => vec![Question {
+                to: self.to.clone(),
+                link: Some(("Create one", self.page.clone().unwrap_or_else(|| "https://a.example/tokens".into()))),
+                ..Question::new("token", Kind::Secret, "Token")
+            }],
             _ => vec![Question { default: a.get("kind").into(), ..Question::new("name", Kind::Text, "Name") }],
         }
     }
@@ -357,6 +363,19 @@ fn the_address_that_gets_the_secret() {
         h.answer("kind", &[("kind", "cloud")]);
         is(&h.answer("address", &[("address", "https://a.example")]), "result", "failed");
         assert!(h.wait().is_err());
+    }
+}
+
+#[test]
+fn a_link_that_is_no_page() {
+    for bad in ["http://a.example", "javascript:alert(1)", "file:///etc/passwd", "a.example", "https://", "https://a.example/\u{202e}", ""] {
+        let n = Notes { page: Some(bad.into()), ..Notes::default() };
+        let mut h = new(&n);
+        h.open("", &[]);
+        h.answer("kind", &[("kind", "cloud")]);
+        is(&h.answer("address", &[("address", "https://a.example")]), "result", "failed");
+        assert!(h.wait().is_err(), "{bad}");
+        assert!(terminal(&mut n.clone(), "", &[CANARY], &CLOUD, "", false).0.is_err(), "{bad}");
     }
 }
 

@@ -1,6 +1,6 @@
 //! The commands for profiles, and the login. The same steps serve the terminal (docket login) and a host program (docket dialog).
 
-use crate::call::{lock, Command, Output};
+use crate::call::{lock, Command, Out, Output};
 use crate::commands::show;
 use crate::flags::Kind;
 use crate::profiles::{free_name, list, Book, Chosen, Profile, Target, ENVIRONMENT};
@@ -11,11 +11,12 @@ use docket_base::dialog::{self, Answers, Dialog, Fault, Question, Step};
 use docket_base::json::{self, record, some, some_true, Value};
 use docket_base::text::{lower, quote};
 use docket_base::url::Url;
-use docket_base::{clean, command_token, files, http, line, no_token, refuse, static_token, Account, Can, Code, Ctx, Error, Report, Result, Secret, Time, TokenSource};
+use docket_base::{clean, command_token, files, forget_typed, http, line, no_token, refuse, static_token, Account, Can, Code, Ctx, Error, Report, Result, Secret, Time, TokenSource};
 use docket_core::{Client, Config, Rules};
 use std::collections::BTreeMap;
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
+use std::os::fd::AsFd;
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::mpsc::channel;
@@ -229,6 +230,10 @@ fn logout(w: &mut Work) -> Result<Output> {
 /// Asks in the terminal and shows nothing of the answer.
 pub fn read_secret(ctx: &Ctx, prompt: &str) -> Result<Option<String>> {
     let Ok(tty) = OpenOptions::new().read(true).write(true).open("/dev/tty") else { return Ok(None) };
+    secret_on(ctx, prompt, &tty)
+}
+
+fn secret_on(ctx: &Ctx, prompt: &str, mut tty: &File) -> Result<Option<String>> {
     let stty = |args: &[&str]| {
         let done = tty.try_clone().and_then(|tty| std::process::Command::new("stty").args(args).stdin(tty).stdout(Stdio::null()).stderr(Stdio::null()).status());
         done.is_ok_and(|s| s.success())
@@ -237,7 +242,8 @@ pub fn read_secret(ctx: &Ctx, prompt: &str) -> Result<Option<String>> {
     if !stty(&["-echo", "-icanon", "min", "1"]) {
         return Ok(None);
     }
-    let _ = (&tty).write_all(prompt.as_bytes());
+    forget_typed(tty);
+    let _ = tty.write_all(prompt.as_bytes());
     let (send, answer) = channel();
     let from = tty.try_clone();
     std::thread::spawn(move || {
@@ -247,12 +253,28 @@ pub fn read_secret(ctx: &Ctx, prompt: &str) -> Result<Option<String>> {
     });
     let got = ctx.receive(&answer);
     stty(&["echo", "icanon"]);
-    let _ = (&tty).write_all(b"\n");
+    let _ = tty.write_all(b"\n");
     match got {
         Ok(Some(Ok(text))) => Ok(Some(text)),
         Ok(Some(Err(e))) => Err(Error::other(files::words(&e))),
         Ok(None) => Err(Error::other("the terminal closed before an answer")),
         Err(end) => Err(Error::other(end.to_string())),
+    }
+}
+
+/// Writes the questions of a login. An answer that was typed in the terminal before its question is dropped.
+struct Questions<'a, T: AsFd> {
+    out: Out,
+    from: &'a T,
+}
+
+impl<T: AsFd> Write for Questions<'_, T> {
+    fn write(&mut self, raw: &[u8]) -> std::io::Result<usize> {
+        forget_typed(self.from);
+        self.out.write(raw)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.out.flush()
     }
 }
 
@@ -582,7 +604,8 @@ fn login(w: &Work) -> Result<Login> {
         let raw = w.c.env.input.read_all(64 << 10).map_err(|e| Error::other(files::words(&e)))?;
         secrets.insert("token".to_string(), Secret::new(String::from_utf8_lossy(&raw).trim()));
     }
-    let t = dialog::Terminal { input: &mut *w.c.env.input.take(), out: &mut w.c.env.err.clone(), secret: &*w.app.secret, answers, secrets, silent: with_token };
+    let mut out = Questions { out: w.c.env.err.clone(), from: &std::io::stdin() };
+    let t = dialog::Terminal { input: &mut *w.c.env.input.take(), out: &mut out, secret: &*w.app.secret, answers, secrets, silent: with_token };
     dialog::ask(&w.c.ctx, &mut l, about, t)?;
     l.out.ok_or_else(|| Error::other("the login has no result"))
 }
@@ -765,4 +788,32 @@ pub fn proposed_name(env: &crate::call::Env, tracker: &str, address: &str, accou
         a.set(question, answer);
     }
     NewLogin::new(&Work::new(&app, c)).proposed(&a)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use docket_base::dialog::testing::{pty, read_to};
+
+    #[test]
+    fn a_token_that_was_typed_before_the_question() {
+        let (mut person, tty) = pty();
+        person.write_all(b"too-early-1234\n").unwrap();
+        let got = std::thread::spawn(move || secret_on(&Ctx::background(), "Token: ", &tty));
+        read_to(&mut person, "Token: ");
+        person.write_all(b"canary-token-0123456789\n").unwrap();
+        assert_eq!(got.join().unwrap().unwrap().as_deref(), Some("canary-token-0123456789"));
+        assert!(!read_to(&mut person, "\n").contains("canary"), "the terminal shows the token");
+    }
+
+    #[test]
+    fn an_answer_that_was_typed_before_the_question() {
+        let (mut person, tty) = pty();
+        person.write_all(b"https://early.example\n").unwrap();
+        Questions { out: Out::new(std::io::sink()), from: &tty }.write_all(b"Address: ").unwrap();
+        person.write_all(b"https://a.example\n").unwrap();
+        let mut line = String::new();
+        BufReader::new(&tty).read_line(&mut line).unwrap();
+        assert_eq!(line, "https://a.example\n");
+    }
 }

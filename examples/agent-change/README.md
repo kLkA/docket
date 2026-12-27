@@ -29,6 +29,9 @@ plan: jira assign (nothing is written yet)
   valid until: 2030-01-02T13:00:00Z
   hash:        11151e71969532d13de00e4c673500ff0c5dcd7319f749cabd865cc95347cd57
 
+  service: jira, assign
+  as:      Ana Demo (user acc-ana) at https://demo.example
+  target:  DEMO-1: The export has no header row
 Apply this plan? Type yes: yes
 done: assign DEMO-1, status In Progress
   https://demo.example/browse/DEMO-1

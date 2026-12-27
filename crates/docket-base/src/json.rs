@@ -98,11 +98,18 @@ impl Value {
         }
     }
 
-    /// Changes or adds a key. The keys of an object of [`map`] stay sorted.
+    /// Changes or adds a key, which is there once after it. The keys of an object of [`map`] stay sorted.
     pub fn set(&mut self, key: &str, value: Value) {
         if let Value::Object(all) = self {
-            match all.iter_mut().find(|(k, _)| k == key) {
-                Some((_, v)) => *v = value,
+            match all.iter().rposition(|(k, _)| k == key) {
+                Some(last) => {
+                    all[last].1 = value;
+                    let mut n = 0;
+                    all.retain(|(k, _)| {
+                        n += 1;
+                        n > last || k != key
+                    });
+                }
                 None => {
                     let at = all.partition_point(|(k, _)| k.as_str() < key);
                     all.insert(at, (key.to_string(), value));
@@ -304,7 +311,7 @@ impl Value {
                 let sorted: BTreeMap<_, _> = all.iter().map(|(k, v)| (k, v)).collect();
                 Value::Object(sorted.into_iter().map(|(k, v)| (k.clone(), v.canonical())).collect())
             }
-            Value::Number(n) => n.parse::<f64>().map_or_else(|_| self.clone(), Value::from),
+            Value::Number(n) => n.parse().ok().filter(|n: &f64| n.is_finite()).map_or_else(|| self.clone(), Value::from),
             _ => self.clone(),
         }
     }
@@ -379,7 +386,8 @@ pub fn indent(compact: &str) -> String {
                 }
             }
             '}' | ']' => {
-                depth -= 1;
+                // A text that is no JSON can have more ends than starts.
+                depth = depth.saturating_sub(1);
                 line(&mut out, depth);
                 out.push(c);
             }
@@ -442,6 +450,9 @@ impl From<usize> for Value {
 impl From<f64> for Value {
     /// A very large and a very small number have an exponent.
     fn from(n: f64) -> Value {
+        if !n.is_finite() {
+            return Value::Null; // JSON has no word for it
+        }
         let size = n.abs();
         if size != 0.0 && !(1e-6..1e21).contains(&size) {
             let text = format!("{n:e}");
@@ -765,6 +776,25 @@ mod tests {
         let raw = "{ \"a\" : \"x \\u00e9 <\" ,\n \"b\" : 1.50 }";
         assert_eq!(Value::Raw(raw.into()).encode(), "{\"a\":\"x \\u00e9 \\u003c\",\"b\":1.50}");
         assert_eq!(raw_members(raw).unwrap()[1], ("b".to_string(), "1.50"));
+    }
+
+    #[test]
+    fn a_key_that_is_there_twice() {
+        let mut v = parse(r#"{"a":1,"b":2,"a":3}"#).unwrap();
+        assert_eq!(v.get("a").int(), Some(3));
+        v.set("a", 4.into());
+        assert_eq!((v.get("a").int(), v.encode().as_str()), (Some(4), r#"{"b":2,"a":4}"#));
+    }
+
+    #[test]
+    fn a_text_with_too_many_ends() {
+        assert_eq!(indent("[1]]"), "[\n  1\n]\n]");
+    }
+
+    #[test]
+    fn a_number_without_end() {
+        assert_eq!(parse("[1e999,-1e999,1e2]").unwrap().canonical().encode(), "[1e999,-1e999,100]");
+        assert_eq!(Value::from(f64::INFINITY).encode(), "null");
     }
 
     #[test]

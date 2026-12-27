@@ -97,7 +97,9 @@ fn why(e: &ureq::Error) -> Why {
         ureq::Error::Io(e) => Why::Failed(format!("the connection failed: {}", files::words(e))),
         // The text comes from the crate that reads the certificates of a Linux system.
         e if e.to_string().contains("No CA certificates") => Why::Failed("this system has no certificates to check a server with; install the package ca-certificates of the system".into()),
-        e => Why::Failed(format!("the connection failed: {e}")),
+        ureq::Error::Rustls(e) => Why::Failed(format!("the connection failed: {e}")),
+        // The text of another error can hold the address with the values of its query.
+        _ => Why::Failed("the connection failed".into()),
     }
 }
 
@@ -150,6 +152,8 @@ mod tests {
     fn a_system_without_certificates() {
         let e = ureq::Error::Rustls(rustls::Error::General("No CA certificates were loaded from the system".into()));
         assert!(matches!(why(&e), Why::Failed(s) if s.contains("ca-certificates")));
+        let e = ureq::Error::BadUri("https://a.example/find?name=private".into());
+        assert!(matches!(why(&e), Why::Failed(s) if !s.contains("private")));
         let e = ureq::Error::Rustls(rustls::Error::General("other".into()));
         assert!(matches!(why(&e), Why::Failed(s) if s.starts_with("the connection failed")));
     }

@@ -4,6 +4,17 @@ The form follows [Keep a Changelog](https://keepachangelog.com), and the version
 version can change the API of the library, a command, a flag, an exit status, a JSON field or the form of the rules file, and this file names each
 change. A patch version does not.
 
+## 0.0.4 - 2026-12-27
+
+- A `yes` that you typed before docket asked no longer confirms a plan. Before, a word that was still waiting in the terminal counted as the answer.
+  The questions of `docket login` drop such an early answer too, also the one for the token.
+- The service, the account and the target stand again right above the question, because a long plan pushes its first lines off the screen. Plans,
+  their JSON and their hashes stay the same.
+- The text of a failed connection never holds the address with its query.
+- The link of a question in `docket dialog` must have https. The description of the messages for a host program no longer names the kinds `confirm`
+  and `file`, which docket never sent.
+- JSON with a key that is there twice, or with a number that is too large, keeps its meaning when docket writes it again.
+
 ## 0.0.3 - 2026-12-27
 
 - A file whose name has a line break or another control character is refused as an attachment. In Jira such a name could change the form that

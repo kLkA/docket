@@ -394,7 +394,7 @@ impl Session {
         }
         let mut questions = vec![];
         for q in &qs {
-            q.check_to()?;
+            q.check_addresses()?;
             let suggested = self.suggest.get(q.id);
             if q.kind == Kind::Secret {
                 if suggested.is_some() {

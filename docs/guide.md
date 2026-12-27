@@ -411,12 +411,16 @@ plan: jira assign (nothing is written yet)
   valid until: 2030-01-02T13:00:00Z
   hash:        11151e71969532d13de00e4c673500ff0c5dcd7319f749cabd865cc95347cd57
 
+  service: jira, assign
+  as:      Ana Demo (user acc-ana) at https://demo.example
+  target:  DEMO-1: The export has no header row
 Apply this plan? Type yes: yes
 done: assign DEMO-1, status In Progress
   https://demo.example/browse/DEMO-1
 ```
 
-Only the full word `yes` counts. After the write `docket` reads the issue again and compares it with
+The service, the account and the target stand once more above the question, because a long plan pushes its first lines off the screen.
+Only the full word `yes` counts, and only when you type it after the question. After the write `docket` reads the issue again and compares it with
 the plan. If a value came out differently, for example because an automation changed it, there is a
 line `different` with both values. A plan runs once:
 
@@ -1173,14 +1177,14 @@ curl -fsSL https://raw.githubusercontent.com/kLkA/docket/main/install.sh | sh
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kLkA/docket/main/install.sh |
-  DOCKET_VERSION=0.0.3 DOCKET_INSTALL_DIR="$HOME/bin" sh
+  DOCKET_VERSION=0.0.4 DOCKET_INSTALL_DIR="$HOME/bin" sh
 ```
 
 The installer stops if the checksum of the download is wrong. With the command line tool of GitHub you can also check that
 an archive from the [releases page](https://github.com/kLkA/docket/releases) was built from this repository:
 
 ```sh
-gh attestation verify docket-0.0.3-aarch64-apple-darwin.tar.gz --repo kLkA/docket
+gh attestation verify docket-0.0.4-aarch64-apple-darwin.tar.gz --repo kLkA/docket
 ```
 
 If you installed with cargo, run `cargo install --git https://github.com/kLkA/docket docket` again.

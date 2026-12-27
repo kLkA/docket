@@ -118,7 +118,7 @@ impl Terminal<'_> {
         if self.silent {
             return Err(missing.into());
         }
-        q.check_to()?;
+        q.check_addresses()?;
         let to = if q.to.is_empty() { String::new() } else { format!(" for {}", q.to) };
         let help = in_brackets(&[&q.description, q.link.as_ref().map_or("", |(_, url)| url)]);
         let v = (self.secret)(ctx, &format!("{}{to}{help}: ", q.title))?.ok_or(missing)?;

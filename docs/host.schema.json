@@ -236,9 +236,7 @@
           "enum": [
             "choice",
             "text",
-            "secret",
-            "confirm",
-            "file"
+            "secret"
           ]
         },
         "title": {

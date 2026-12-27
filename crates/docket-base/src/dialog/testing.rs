@@ -2,9 +2,12 @@
 
 use crate::json::{self, map, Value};
 use crate::refusal::Result;
-use std::io::{BufRead, BufReader, Write};
+use std::fs::File;
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::Shutdown;
+use std::os::fd::FromRawFd;
 use std::os::unix::net::UnixStream;
+use std::ptr::null_mut;
 use std::thread::JoinHandle;
 use std::time::Duration;
 
@@ -94,4 +97,25 @@ impl Host {
     pub fn wait(self) -> Result<()> {
         self.program.join().unwrap()
     }
+}
+
+/// A terminal for a test: the side of the person, and the side of the program.
+pub fn pty() -> (File, File) {
+    let (mut person, mut program) = (0, 0);
+    // SAFETY: the two numbers live longer than the call, and each new descriptor gets one owner.
+    unsafe {
+        assert_eq!(libc::openpty(&mut person, &mut program, null_mut(), null_mut(), null_mut()), 0);
+        (File::from_raw_fd(person), File::from_raw_fd(program))
+    }
+}
+
+/// Reads what a terminal shows until a text stands at its end.
+pub fn read_to(person: &mut File, end: &str) -> String {
+    let mut shown = vec![];
+    while !shown.ends_with(end.as_bytes()) {
+        let mut one = [0];
+        person.read_exact(&mut one).expect("the terminal shows the text");
+        shown.push(one[0]);
+    }
+    String::from_utf8_lossy(&shown).into_owned()
 }

@@ -84,7 +84,7 @@ dependencies = [
 
 [[package]]
 name = "docket"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "docket-base",
  "docket-core",
@@ -98,7 +98,7 @@ dependencies = [
 
 [[package]]
 name = "docket-base"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "docket-base",
  "libc",
@@ -110,7 +110,7 @@ dependencies = [
 
 [[package]]
 name = "docket-core"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "docket-base",
  "docket-core",
@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "docket-jira"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "docket-base",
  "docket-core",
@@ -127,7 +127,7 @@ dependencies = [
 
 [[package]]
 name = "docket-kanboard"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "docket-base",
  "docket-core",
@@ -136,7 +136,7 @@ dependencies = [
 
 [[package]]
 name = "docket-linear"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "docket-base",
  "docket-core",
@@ -145,7 +145,7 @@ dependencies = [
 
 [[package]]
 name = "docket-vikunja"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "docket-base",
  "docket-core",

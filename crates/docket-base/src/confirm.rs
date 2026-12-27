@@ -1,9 +1,11 @@
+use crate::clean::line;
 use crate::ctx::Ctx;
 use crate::plan::Plan;
 use crate::program::{self, Failure};
 use crate::refusal::{Error, Result};
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Read, Write};
+use std::os::fd::{AsFd, AsRawFd};
 use std::sync::mpsc::channel;
 
 /// The decision about one plan.
@@ -38,35 +40,66 @@ impl<F: Fn(&Ctx, &Plan) -> Result<Answer> + Send + Sync> Confirmer for F {
 /// The two sides of a terminal.
 pub type Terminal = (Box<dyn Read + Send>, Box<dyn Write + Send>);
 
-/// Shows the plan and asks a person. Only the full word "yes" is a yes.
+/// Drops what a person typed in a terminal and no program has read yet. A program calls it directly before a question, because a text that was
+/// typed before the question is no answer to it. For a file or a pipe it does nothing.
+pub fn forget_typed(tty: &impl AsFd) {
+    // SAFETY: the descriptor belongs to `tty`, which is open during the call.
+    unsafe { libc::tcflush(tty.as_fd().as_raw_fd(), libc::TCIFLUSH) };
+}
+
+/// The question, with what a person needs again directly before the answer. A long plan pushes its first lines off the screen, so the service, the
+/// account and the target stand here too. Of a long value the start and the end stay, because the end of a target names the profile.
+fn question(plan: &Plan) -> String {
+    let brief = |text: String| {
+        let signs: Vec<char> = line(&text).chars().collect();
+        match signs.len() {
+            0..=150 => signs.iter().collect(),
+            n => format!("{}...{}", signs[..100].iter().collect::<String>(), signs[n - 50..].iter().collect::<String>()),
+        }
+    };
+    let service = brief(format!("{}, {}", plan.service, plan.action));
+    format!("\n  service: {service}\n  as:      {}\n  target:  {}\nApply this plan? Type yes: ", brief(plan.account.to_string()), brief(plan.target.clone()))
+}
+
+/// Shows the plan and asks a person. Only the full word "yes" is a yes, and only when it is typed after the question.
 #[derive(Default)]
 pub struct ConfirmTerminal {
     /// Gives the terminal in a test. None opens /dev/tty, so text in a pipe cannot answer the question.
     pub open: Option<Box<dyn Fn() -> Option<Terminal> + Send + Sync>>,
 }
 
-fn terminal() -> Option<Terminal> {
-    let tty = OpenOptions::new().read(true).write(true).open("/dev/tty").ok()?;
-    Some((Box::new(tty.try_clone().ok()?), Box::new(tty)))
+/// Asks in a terminal. `forget` drops what was typed before the question.
+fn ask(ctx: &Ctx, plan: &Plan, (from, mut to): Terminal, forget: impl FnOnce()) -> Result<Answer> {
+    let mut show = |text: &str| to.write_all(text.as_bytes()).and_then(|()| to.flush()).map_err(|_| Error::other("the terminal does not show the plan"));
+    show(&plan.text())?;
+    forget();
+    show(&question(plan))?;
+    let (send, answer) = channel();
+    std::thread::spawn(move || {
+        let mut raw = Vec::new();
+        let _ = BufReader::new(from).read_until(b'\n', &mut raw);
+        let _ = send.send(raw);
+    });
+    let raw = ctx.receive(&answer).map_err(|e| Error::Other(e.to_string()))?.unwrap_or_default();
+    if raw.is_empty() {
+        return Err(Error::other("the terminal closed before an answer"));
+    }
+    Ok(if String::from_utf8_lossy(&raw).trim() == "yes" { Answer::yes() } else { Answer::no("the person did not type yes") })
+}
+
+/// Asks in a real terminal.
+fn ask_on(ctx: &Ctx, plan: &Plan, tty: File) -> Result<Answer> {
+    let (Ok(from), Ok(to)) = (tty.try_clone(), tty.try_clone()) else { return Err(Error::other("the terminal cannot be used")) };
+    ask(ctx, plan, (Box::new(from), Box::new(to)), || forget_typed(&tty))
 }
 
 impl Confirmer for ConfirmTerminal {
     fn confirm(&self, ctx: &Ctx, plan: &Plan) -> Result<Answer> {
-        let Some((from, mut to)) = self.open.as_ref().map_or_else(terminal, |open| open()) else {
-            return Err(Error::other("there is no terminal to ask in; a person must apply the plan in a terminal, or sign an approval"));
+        let answer = match &self.open {
+            Some(open) => open().map(|t| ask(ctx, plan, t, || ())),
+            None => OpenOptions::new().read(true).write(true).open("/dev/tty").ok().map(|tty| ask_on(ctx, plan, tty)),
         };
-        write!(to, "{}\nApply this plan? Type yes: ", plan.text()).and_then(|()| to.flush()).map_err(|_| Error::other("the terminal does not show the plan"))?;
-        let (send, answer) = channel();
-        std::thread::spawn(move || {
-            let mut raw = Vec::new();
-            let _ = BufReader::new(from).read_until(b'\n', &mut raw);
-            let _ = send.send(raw);
-        });
-        let raw = ctx.receive(&answer).map_err(|e| Error::Other(e.to_string()))?.unwrap_or_default();
-        if raw.is_empty() {
-            return Err(Error::other("the terminal closed before an answer"));
-        }
-        Ok(if String::from_utf8_lossy(&raw).trim() == "yes" { Answer::yes() } else { Answer::no("the person did not type yes") })
+        answer.unwrap_or_else(|| Err(Error::other("there is no terminal to ask in; a person must apply the plan in a terminal, or sign an approval")))
     }
 }
 
@@ -95,6 +128,7 @@ impl Confirmer for ConfirmProgram {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dialog::testing::{pty, read_to};
     use crate::plan::tests::plan;
     use std::sync::{Arc, Mutex};
     use std::time::{Duration, Instant};
@@ -159,6 +193,42 @@ mod tests {
         }
         for open in [|| None, || Some((Box::new(std::io::empty()) as Box<dyn Read + Send>, Box::new(std::io::sink()) as Box<dyn Write + Send>))] {
             assert!(ConfirmTerminal { open: Some(Box::new(open)) }.confirm(&Ctx::background(), &plan()).is_err());
+        }
+    }
+
+    /// What a person sees who confirms this plan.
+    fn screen(p: &Plan) -> String {
+        let screen = Screen::default();
+        let shown = screen.clone();
+        let c = ConfirmTerminal { open: Some(Box::new(move || Some((Box::new(&b"no\n"[..]), Box::new(screen.clone()))))) };
+        c.confirm(&Ctx::background(), p).unwrap();
+        let raw = shown.0.lock().unwrap().clone();
+        String::from_utf8(raw).unwrap()
+    }
+
+    #[test]
+    fn a_long_plan_does_not_hide_who_and_where() {
+        let mut p = plan();
+        p.service = "wrong\x1b[2Kservice".into();
+        p.changes = vec![crate::Change::new("text", "", "harmless\n".repeat(500))];
+        let shown = screen(&p);
+        let end: Vec<&str> = shown.lines().rev().take(4).collect();
+        assert_eq!(end, ["Apply this plan? Type yes: ", "  target:  x", "  as:      Alice (u1) at https://example.com", "  service: wrong\\x1b[2Kservice, set"]);
+        assert!(shown.starts_with(&p.text()), "the plan itself changed");
+        // A value that is long itself does not push the others away, and its end stays, because the profile stands there.
+        p.target = format!("{} (profile work)", "t".repeat(5000));
+        assert!(screen(&p).ends_with(&format!("  target:  {}...{} (profile work)\nApply this plan? Type yes: ", "t".repeat(100), "t".repeat(35))));
+    }
+
+    #[test]
+    fn a_yes_before_the_question_does_not_count() {
+        for (typed, yes) in [("no\n", false), ("yes\n", true)] {
+            let (mut person, tty) = pty();
+            person.write_all(b"yes\nyes\nye").unwrap();
+            let answer = std::thread::spawn(move || ask_on(&Ctx::background(), &plan(), tty));
+            let shown = read_to(&mut person, "Type yes: ");
+            person.write_all(typed.as_bytes()).unwrap();
+            assert_eq!(answer.join().unwrap().unwrap().yes, yes, "{typed:?} after {shown}");
         }
     }
 }

@@ -94,7 +94,7 @@ pub struct Question {
     pub title: &'static str,
     /// One line of help.
     pub description: String,
-    /// The page where the person gets the value, with its title.
+    /// The page where the person gets the value, with its title. The address must have https.
     pub link: Option<(&'static str, String)>,
     /// The full address that gets a secret, with its scheme and port, as the program will use it. The person reads it before the secret goes
     /// there. Take it from the client that sends the secret and not from the answer, because the two can differ.
@@ -288,8 +288,13 @@ impl Question {
         }
     }
 
-    /// Says what is wrong with the address of a question for a secret. A person must be able to trust it.
-    fn check_to(&self) -> Result<()> {
+    /// Says what is wrong with the addresses of a question. A person must be able to trust them, and a host opens the link.
+    fn check_addresses(&self) -> Result<()> {
+        if let Some((_, url)) = &self.link {
+            if line(url) != *url || !Url::parse(url).is_some_and(|u| u.scheme == "https" && full_address(&u)) {
+                return Err(Error::other(format!("the link of the question {} is not an address with https", self.id)));
+            }
+        }
         if self.to.is_empty() {
             return Ok(());
         }

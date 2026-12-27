@@ -66,7 +66,7 @@ tool  {"type":"end","result":"done","profile":"home"}
 | Message of the host | Meaning |
 |---|---|
 | `start` | the first line. `profile` names the profile of a dialog that needs one. `suggest` has values with their origin |
-| `answer` | the `values` of a step. Each one is a text; `confirm` takes `true` and `false` as text |
+| `answer` | the `values` of a step. Each one is a text |
 | `secret` | the answer of a step that asks for a secret. No `answer` follows |
 | `back` | the step before |
 | `cancel` | the end. The tool removes what it kept |
@@ -82,8 +82,8 @@ tool  {"type":"end","result":"done","profile":"home"}
 
 | Field of a question | Meaning |
 |---|---|
-| `id`, `kind` | the kind is `choice`, `text`, `secret`, `confirm` or `file` |
-| `title`, `description`, `placeholder`, `link` | what the person reads. `link` has a `title` and an https `url` |
+| `id`, `kind` | the kind is `choice`, `text` or `secret` |
+| `title`, `description`, `placeholder`, `link` | what the person reads. `link` has a `title` and an https `url`, and the tool refuses another scheme |
 | `to` | only for a `secret`: the full address that gets it, as the tool will use it, with 300 characters at most. The host shows it in this step, also after an error |
 | `value` | what the person answered before: after a step back, an error or a pause |
 | `suggested` | a value from somebody else, with its `origin`. The host shows the origin |
