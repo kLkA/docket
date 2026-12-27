@@ -1,0 +1,18 @@
+# Rules for the invented project DEMO. The key of a project is the part before the number.
+projects:
+  DEMO:
+    # From each status only these moves are allowed.
+    moves:
+      To Do: [In Progress]
+      In Progress: [To Do, Review]
+      Review: [In Progress, Done]
+    # These fields must have a value for the move to a status.
+    require:
+      Review: [assignee, reviewer]
+    # Before the move to a status the issue must have a label for each of these patterns.
+    require_labels:
+      In Progress: ["area-*"]
+    # Only these labels may be added or removed. A star stands for any text.
+    labels: ["area-*", needs-docs]
+    # These fields must not be changed with this tool.
+    fixed: [priority]

@@ -1,0 +1,20 @@
+[package]
+name = "docket"
+description = "Reads issues in a task tracker, and changes them with a plan and a confirmation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+
+[dependencies]
+docket-base = { workspace = true, features = ["fake"] }
+docket-core.workspace = true
+docket-jira = { workspace = true, features = ["fake"] }
+docket-vikunja = { workspace = true, features = ["fake"] }
+docket-kanboard = { workspace = true, features = ["fake"] }
+libc.workspace = true
+
+[dev-dependencies]
+ring.workspace = true

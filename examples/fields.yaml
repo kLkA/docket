@@ -1,0 +1,3 @@
+# Names for the custom fields of the site. The type is text, number, date, option or person.
+reviewer: {id: customfield_10010, type: person}
+testers: {id: customfield_10013, type: person, many: true}

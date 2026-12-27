@@ -1,0 +1,48 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.metadata.project]
+name = "docket"
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.86"
+license = "MIT"
+repository = "https://github.com/kLkA/docket"
+
+[workspace.dependencies]
+docket-base = { path = "crates/docket-base", version = "0.0.1" }
+docket-core = { path = "crates/docket-core", version = "0.0.1" }
+docket-jira = { path = "crates/docket-jira", version = "0.0.1" }
+docket-vikunja = { path = "crates/docket-vikunja", version = "0.0.1" }
+docket-kanboard = { path = "crates/docket-kanboard", version = "0.0.1" }
+
+# rustls takes the provider ring, because the other one needs a long build of C code.
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "platform-verifier", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ring = "0.17"
+libc = "0.2"
+yaml-rust2 = { version = "0.10", default-features = false }
+
+# A changed line costs seconds: dev and fast are incremental, and only the release looks at the whole program.
+[profile.dev]
+debug = "line-tables-only"
+split-debuginfo = "unpacked"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.fast]
+inherits = "release"
+opt-level = 1
+incremental = true
+codegen-units = 256
+lto = false
+strip = false
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

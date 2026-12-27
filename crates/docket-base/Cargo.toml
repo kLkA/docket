@@ -1,0 +1,22 @@
+[package]
+name = "docket-base"
+description = "The parts of docket that know no tracker: plans, approvals, refusals, secrets and HTTP calls"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# A server for the tests and for the demo of a tracker.
+fake = []
+
+[dependencies]
+libc.workspace = true
+ring.workspace = true
+rustls.workspace = true
+ureq.workspace = true
+yaml-rust2.workspace = true
+
+[dev-dependencies]
+docket-base = { path = ".", features = ["fake"] }

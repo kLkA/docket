@@ -1,0 +1,18 @@
+[package]
+name = "docket-core"
+description = "What an issue is, the rules of a project, and plans for a change of a tracker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# The tests that every module must pass, and a small invented service.
+fake = ["docket-base/fake"]
+
+[dependencies]
+docket-base.workspace = true
+
+[dev-dependencies]
+docket-core = { path = ".", features = ["fake"] }

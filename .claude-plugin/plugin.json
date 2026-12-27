@@ -1,0 +1,20 @@
+{
+  "name": "docket",
+  "version": "0.0.1",
+  "description": "Read issues in Jira Cloud, Vikunja or Kanboard, and change them with a plan and a confirmation, with the docket command. Needs the docket program.",
+  "author": {
+    "name": "kLkA",
+    "url": "https://github.com/kLkA"
+  },
+  "homepage": "https://github.com/kLkA/docket",
+  "repository": "https://github.com/kLkA/docket",
+  "license": "MIT",
+  "keywords": [
+    "jira",
+    "vikunja",
+    "kanboard",
+    "issues",
+    "tracker",
+    "command-line"
+  ]
+}

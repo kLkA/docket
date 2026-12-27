@@ -1,0 +1,48 @@
+name: Something does not work
+description: A command, a function or a document is wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Remove private data first:** every token, name, address of a site, key and text of an issue. An issue is public, and an edit does not remove the old text.
+        Report a security problem [in private](https://github.com/kLkA/docket/security/advisories/new), as [SECURITY.md](https://github.com/kLkA/docket/blob/main/SECURITY.md) says.
+  - type: textarea
+    id: version
+    attributes:
+      label: 'Version'
+      description: 'What `docket version` prints.'
+      placeholder: 'docket v0.0.1, commit 1234567, rust1.86.0, darwin/arm64'
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: 'The command'
+      placeholder: 'docket show DEMO-1'
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: 'What happened'
+      description: 'The whole output, with the error.'
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 'What you expected'
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: 'Output of docket check'
+      description: 'What `docket check` prints. If the problem is a request to the service, run the command again with `--trace` and paste the error output. It has no token, no texts and no values, but a path can hold an id, so read it first.'
+      render: text
+    validations:
+      required: false

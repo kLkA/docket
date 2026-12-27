@@ -1,0 +1,5 @@
+# The team wants a reviewer in each issue before the review. Jira does not ask for it.
+projects:
+  DEMO:
+    require:
+      Review: [reviewer]

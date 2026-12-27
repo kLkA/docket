@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "An invented token in the tests of the login"
+regexTarget = "match"
+regexes = ['wrong-secret-9876']

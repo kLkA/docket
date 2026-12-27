@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The messages between a tool and a host program, version 1.0. The root is the output of describe; $defs has the lines of a dialog",
+  "$ref": "#/$defs/tool",
+  "$defs": {
+    "icon": {
+      "type": "object",
+      "required": [
+        "mimeType",
+        "text"
+      ],
+      "properties": {
+        "mimeType": {
+          "const": "image/svg+xml"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      }
+    },
+    "kind": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "ability": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "writes": {
+          "type": "boolean"
+        }
+      }
+    },
+    "dialog": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "needs": {
+          "enum": [
+            "profile"
+          ]
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "name",
+        "state"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,30}$"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "saved",
+            "environment"
+          ]
+        },
+        "address": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "connected",
+            "rejected",
+            "unreachable",
+            "unknown"
+          ]
+        },
+        "problem": {
+          "type": "string"
+        },
+        "checked": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "default": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "contract",
+        "name",
+        "title",
+        "version",
+        "summary",
+        "kinds",
+        "abilities",
+        "dialogs",
+        "profiles"
+      ],
+      "properties": {
+        "contract": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "icon": {
+          "$ref": "#/$defs/icon"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/kind"
+          }
+        },
+        "abilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ability"
+          }
+        },
+        "dialogs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dialog"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/profile"
+          }
+        }
+      }
+    },
+    "suggestion": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "title",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "const",
+        "title"
+      ],
+      "properties": {
+        "const": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "choice",
+            "text",
+            "secret",
+            "confirm",
+            "file"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "link": {
+          "$ref": "#/$defs/link"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "default": {
+          "type": "string"
+        },
+        "suggested": {
+          "$ref": "#/$defs/suggestion"
+        },
+        "value": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "format": {
+          "enum": [
+            "uri"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "to": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^https?://"
+        }
+      }
+    },
+    "fault": {
+      "type": "object",
+      "required": [
+        "code",
+        "text"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "can": {
+      "type": "object",
+      "required": [
+        "title",
+        "answer"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "account",
+        "can"
+      ],
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "can": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/can"
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "type",
+        "dialog",
+        "step",
+        "number",
+        "of",
+        "back",
+        "questions"
+      ],
+      "properties": {
+        "type": {
+          "const": "step"
+        },
+        "dialog": {
+          "type": "string",
+          "pattern": "^[a-z0-9]{4,40}$"
+        },
+        "step": {
+          "type": "string"
+        },
+        "number": {
+          "type": "integer"
+        },
+        "of": {
+          "type": "integer"
+        },
+        "back": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string"
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          }
+        },
+        "errors": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/fault"
+          }
+        },
+        "report": {
+          "$ref": "#/$defs/report"
+        }
+      }
+    },
+    "working": {
+      "type": "object",
+      "required": [
+        "type",
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "const": "working"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "end": {
+      "type": "object",
+      "required": [
+        "type",
+        "result"
+      ],
+      "properties": {
+        "type": {
+          "const": "end"
+        },
+        "result": {
+          "enum": [
+            "done",
+            "cancelled",
+            "paused",
+            "failed"
+          ]
+        },
+        "profile": {
+          "type": "string"
+        },
+        "dialog": {
+          "type": "string"
+        },
+        "error": {
+          "$ref": "#/$defs/fault"
+        }
+      }
+    },
+    "start": {
+      "type": "object",
+      "required": [
+        "type",
+        "contract"
+      ],
+      "properties": {
+        "type": {
+          "const": "start"
+        },
+        "contract": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "suggest": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/suggestion"
+          }
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "required": [
+        "type",
+        "step",
+        "values"
+      ],
+      "properties": {
+        "type": {
+          "const": "answer"
+        },
+        "step": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "secret": {
+      "type": "object",
+      "required": [
+        "type",
+        "step",
+        "question",
+        "bytes"
+      ],
+      "properties": {
+        "type": {
+          "const": "secret"
+        },
+        "step": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        }
+      }
+    },
+    "back": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "back"
+        }
+      }
+    },
+    "cancel": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "cancel"
+        }
+      }
+    },
+    "fromTool": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/step"
+        },
+        {
+          "$ref": "#/$defs/working"
+        },
+        {
+          "$ref": "#/$defs/end"
+        }
+      ]
+    },
+    "fromHost": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/start"
+        },
+        {
+          "$ref": "#/$defs/answer"
+        },
+        {
+          "$ref": "#/$defs/secret"
+        },
+        {
+          "$ref": "#/$defs/back"
+        },
+        {
+          "$ref": "#/$defs/cancel"
+        }
+      ]
+    }
+  }
+}
