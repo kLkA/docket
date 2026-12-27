@@ -59,14 +59,7 @@ done: assign DEMO-1, status In Progress
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    command["command docket"] --> core["core: plan and rules"]
-    core --> base["base: ask, then run once"]
-    base --> person["your yes"]
-    core --> module["module for the tracker"]
-    module --> api["API of the tracker"]
-```
+![The command docket calls the core, which makes the plan and checks your rules. The core uses the base, which asks for your yes and runs a plan once, and a module, one for each tracker, which calls the API of the tracker.](docs/architecture.svg)
 
 - **The command** (`docket`) reads the arguments, the settings and your profile, and prints text or JSON.
 - **The core** (`docket-core`) makes the plan, checks the rules of your team, and compares the task before and after the
