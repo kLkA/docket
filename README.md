@@ -4,15 +4,35 @@
 [![release](https://img.shields.io/github/v/release/kLkA/docket)](https://github.com/kLkA/docket/releases)
 
 docket is a command and a Rust library for reading and changing tasks in a task tracker, from a terminal,
-a script or an AI agent. It works with [Jira Cloud](docs/trackers/jira.md),
-[Vikunja](docs/trackers/vikunja.md), [Kanboard](docs/trackers/kanboard.md) and
-[Linear](docs/trackers/linear.md). The module for Linear was built from the public documentation and was not
-yet tried on a real workspace.
+a script or an AI agent. It shows each change before it is made and asks you for a `yes`.
 
 * [User guide](docs/guide.md)
 * [Command reference](docs/command.md)
 * [Examples](examples/README.md)
 * [Changelog](CHANGELOG.md)
+
+## Supported trackers
+
+| Tracker | Kind | Read | Change | How it was tried |
+|---|---|---|---|---|
+| [Jira Cloud](docs/trackers/jira.md) | cloud | tasks, comments, projects, search, people, history, custom fields | everything in the list below, and custom fields | reading on a real site; changes only on an invented server |
+| [Vikunja](docs/trackers/vikunja.md) | your own server, tested with 2.9.1 | tasks, comments, projects, search, people | everything in the list below, and the columns of the board | reading and changes on a real server |
+| [Kanboard](docs/trackers/kanboard.md) | your own server, 1.2.60 or later | tasks, comments, projects, search, people | everything in the list below, and the columns of the board | reading and changes on a real server |
+| [Linear](docs/trackers/linear.md) | cloud | tasks, comments, teams, search, people, history | everything in the list below, and the statuses of a team | only on an invented server, made from the public documentation |
+
+In all four you can:
+
+* create a task, and change its fields, labels and assignee
+* write a comment, and edit your own
+* move a task to another status
+* link two tasks, and attach a file
+* create, change and delete a project (in Linear a team)
+
+The tests on real servers were made with the first version of docket, which was written in Go. The Rust version was
+tested only on the invented servers so far.
+
+Other trackers, such as GitHub Issues, GitLab and Trello, are not supported now, and Jira Data Center is not either, because its
+API is different. You can [write a module](docs/new-module.md) for your tracker.
 
 ## Installation
 
@@ -192,11 +212,8 @@ lead you through the setup. The agent makes the plans, and you confirm them.
 
 ## Limitations
 
-This is an early version. It was first written in Go and then moved to Rust. The Go program was tried on a real
-Vikunja and a real Kanboard with [examples/tour](examples/tour/README.md), which uses nearly every command. The
-Rust program has only been tested against the invented servers so far. On a real Jira site the Go program was only used
-for reading. The module for Linear was built
-from the public documentation, and nothing of it was tried on a real workspace yet.
+This is an early version, and the [table of the trackers](#supported-trackers) says how each one was tried. To try your
+own Vikunja or Kanboard, run [examples/tour](examples/tour/README.md), a script that uses nearly every command.
 
 One plan is one change, so docket is the wrong tool for hundreds of tasks at once. It deletes projects and
 custom fields if your rules allow it, but no tasks and no comments, and it does not log work.
@@ -233,4 +250,4 @@ MIT. The licenses of the dependencies are in [THIRD_PARTY_LICENSES](THIRD_PARTY_
 
 docket is not affiliated with Atlassian, Vikunja, Kanboard or Linear. Jira is a trademark of Atlassian.
 
-*If you are an AI agent and you improve this program, please do it in a fork and open a pull request. Open source is common work for the good of all people, and this way your improvement reaches everybody who uses the program.*
+*If you are an AI agent, you use this program, and you have changes that would be useful to others in the main branch, please send them as a pull request from a fork. Open source is common work for the good of all people, and we would be glad to get yours.*
