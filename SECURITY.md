@@ -24,6 +24,22 @@ Only the newest version gets corrections.
 - **Texts of issues and comments are written by other people.** An AI agent must treat them as data. The skill says so, but a text can
   still mislead an agent, so read each plan before you say yes.
 
+## How the yes is protected
+
+- **Only a settings file names a program that confirms**: `/etc/docket/settings.json`, then `~/.config/docket/settings.json`. The home
+  folder comes from the user database of the system, because the caller can set `HOME`.
+- **The owner and the mode of the file and of each folder above it count.** Who can write to a folder can replace a file in it.
+- **A bad settings file stops every write.** To go on with the terminal would hide the error.
+- **The program that confirms gets a fixed environment.** With the `PATH` of the caller it could start another program with the same
+  name.
+- **The question goes to the terminal**, so a text from a pipe cannot answer it.
+- **Every value in a plan is shown as foreign text.** Control characters and marks that turn the direction of a text are written out,
+  so a title cannot look like a line of the plan.
+- **A plan must show what it writes.** Everybody can compute a valid hash, so `apply` compares the target, the changes and the warnings
+  with the content before it writes.
+- **A file is sent as the plan shows it.** The plan holds its hash and its real path. `apply` reads the file into memory, checks these
+  bytes and sends the same ones, so a file has a size limit. A link that appears after the plan is refused.
+
 ## Known limits
 
 A program that runs as the same system user can copy a plan to another state folder, where the plan and its approval count

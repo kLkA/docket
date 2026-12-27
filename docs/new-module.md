@@ -115,7 +115,31 @@ A fake for HTTP implements `docket_base::http::Handler`. `http::Fake` then answe
 
 A fake shows what its author believes. Keep a list of what you checked with a real account.
 
-## 6. Use it
+## 6. What the core decides for you
+
+A module does not have to repeat these checks. They explain some answers that you see in the tests.
+
+- **A plan depends on the status, the fields that it sets, and what a rule reads.** `prepare` names these values beside the change, so
+  a new write cannot forget them. Directly before the write the core computes the change again and refuses a difference.
+- **After the write it reads the issue again.** A value that differs from the plan is in the result and is no error, because an
+  automation can change it on purpose. When every value is still the old one, the code is `outcome_unknown`: a program that looks only at
+  the exit status must not go on. When only the read after the write fails, the result has a note. An error would lead to a second
+  write.
+- **A value that you cannot read is not empty.** When the type in the file with the fields is wrong, the field says so, with a short
+  hash.
+- **A plan is tied to the rules.** It holds the version of the rules, for a file a hash of what they say. The path is not in it, so the
+  same file in another folder works. Other code can give rules too: they are a trait with a version.
+- **A project that the rules do not name is refused.** A typing error in a key would otherwise switch the rules off. A file that
+  names no project gives only a warning.
+- **A person can edit only their own comments**, also when the account may edit all of them.
+- **A name needs `@`.** Text without it is an account id, so a typing error in an id never becomes a search.
+- **A link has a relation and not a type.** "Blocks" does not say which issue blocks. "is blocked by" does.
+- **The ids of the custom fields belong to the module** and not to the rules.
+
+`Memory`, the small service of the tests, has other forms of keys, statuses, labels and fields than the four trackers, and no
+attachments. It shows when the core expects the form of one tracker.
+
+## 7. Use it
 
 If your module lives in its own repository, write a small program. It makes the service and a client, as
 [in the guide](guide.md#using-the-rust-library), and each command calls one function of the client.

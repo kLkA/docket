@@ -1,32 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="358" viewBox="0 0 480 358" role="img" aria-label="The command docket calls the core, which makes the plan and checks your rules. The core uses the base, which asks for your yes and runs a plan once, and a module, one for each tracker, which calls the API of the tracker.">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="t">
+<title id="t">The parts of docket and what is around them</title>
 <style>
-text{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;fill:#1f2328;text-anchor:middle}
-.n{font-weight:600}.l{fill:#737c87;text-anchor:start}
-.b{fill:#f6f8fa;stroke:#848d97}.y{fill:#ddf4ff;stroke:#218bff;stroke-width:1.5}
-.a{stroke:#848d97;stroke-width:1.5;fill:none}.h{fill:#848d97}
-@media (prefers-color-scheme:dark){text{fill:#e6edf3}.l{fill:#737c87}.b{fill:#161b22}.y{fill:#0c2d6b}}
+text{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;fill:#1f2328;text-anchor:middle}
+.n{font-weight:600}.q{fill:#59636e}.o{fill:none;stroke:#59636e;stroke-width:2}.f{fill:#f6f8fa;stroke:#d1d9e0;stroke-width:2}
+.i{fill:#fff;stroke:#848d97;stroke-width:2}.a{fill:none;stroke:#59636e;stroke-width:2}.h{fill:#59636e}.y{fill:#fff3c4;stroke:#b88700;stroke-width:2}
+@media (prefers-color-scheme:dark){text{fill:#e6edf3}.q{fill:#9198a1}.o,.a{stroke:#9198a1}.h{fill:#9198a1}.f{fill:#151b23;stroke:#3d444d}.i{fill:#0d1117;stroke:#6e7681}.y{fill:#3a2d05;stroke:#d4a72c}}
 </style>
-<rect x="2" y="2" width="476" height="66" rx="8" class="b"/>
-<text x="240" y="30" class="n">docket</text>
-<text x="240" y="54">the command: arguments, text or JSON</text>
-<path d="M240 68V89" class="a"/><path d="M234 88h12l-6 9z" class="h"/>
-<rect x="2" y="98" width="476" height="66" rx="8" class="b"/>
-<text x="240" y="126" class="n">core</text>
-<text x="240" y="150">the plan, your rules, the checks</text>
-<path d="M118 164V185" class="a"/><path d="M112 184h12l-6 9z" class="h"/>
-<path d="M362 164V185" class="a"/><path d="M356 184h12l-6 9z" class="h"/>
-<rect x="2" y="194" width="232" height="66" rx="8" class="b"/>
-<text x="118" y="222" class="n">base</text>
-<text x="118" y="246">asks, then runs once</text>
-<rect x="246" y="194" width="232" height="66" rx="8" class="b"/>
-<text x="362" y="222" class="n">module</text>
-<text x="362" y="246">one for each tracker</text>
-<path d="M118 260V281" class="a"/><path d="M112 280h12l-6 9z" class="h"/>
-<path d="M362 260V281" class="a"/><path d="M356 280h12l-6 9z" class="h"/>
-<rect x="2" y="290" width="232" height="66" rx="8" class="y"/>
-<text x="118" y="318" class="n">you</text>
-<text x="118" y="342">say yes or no</text>
-<rect x="246" y="290" width="232" height="66" rx="8" class="b"/>
-<text x="362" y="318" class="n">tracker</text>
-<text x="362" y="342">its API</text>
+<rect x="170" y="2" width="380" height="52" rx="26" class="o"/><text x="360" y="36">you, a script or an agent</text>
+<rect x="2" y="78" width="716" height="352" rx="12" class="f" style="fill-opacity:.6"/>
+<text x="24" y="112" class="q" style="text-anchor:start">docket</text>
+<path d="M360 54V96" class="a"/><path d="M353 94h14l-7 11z" class="h"/>
+<rect x="190" y="106" width="340" height="80" rx="8" class="i"/><text x="360" y="140" class="n">command</text><text x="360" y="168" class="q">arguments, text or JSON</text>
+<path d="M360 186V206" class="a"/><path d="M353 204h14l-7 11z" class="h"/>
+<rect x="190" y="216" width="340" height="80" rx="8" class="i"/><text x="360" y="250" class="n">core</text><text x="360" y="278" class="q">tasks, rules, comparison</text>
+<path d="M270 296V310H180V322M450 296V310H540V322" class="a"/><path d="M173 320h14l-7 11zM533 320h14l-7 11z" class="h"/>
+<rect x="22" y="332" width="316" height="80" rx="8" class="i"/><text x="180" y="366" class="n">base</text><text x="180" y="394" class="q">plans, one run each</text>
+<rect x="382" y="332" width="316" height="80" rx="8" class="i"/><text x="540" y="366" class="n">module</text><text x="540" y="394" class="q">one for each tracker</text>
+<path d="M180 412V464M540 412V464" class="a"/><path d="M173 462h14l-7 11zM533 462h14l-7 11z" class="h"/>
+<rect x="22" y="474" width="316" height="80" rx="8" class="y"/><text x="180" y="508" class="n">your yes</text><text x="180" y="536">terminal or a program</text>
+<rect x="382" y="474" width="316" height="80" rx="8" class="o"/><text x="540" y="508" class="n">tracker API</text><text x="540" y="536" class="q">Jira, Linear, …</text>
 </svg>

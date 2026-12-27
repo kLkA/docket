@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="542" viewBox="0 0 720 542" role="img" aria-labelledby="t d">
+<title id="t">One change with docket</title>
+<desc id="d">The plan would change the assignee of DEMO-1 from Ana Demo to Ben Demo, and nothing is written yet. After you type yes, docket writes the change to the tracker.</desc>
+<style>
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:24px;fill:#e6edf3}
+.s{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:23px}
+.g{fill:#9198a1}.w{font-weight:600}.c{text-anchor:middle}
+</style>
+<rect width="720" height="542" rx="12" fill="#0d1117"/>
+<text x="32" y="50" class="m"><tspan class="g">$</tspan> docket plan assign DEMO-1 "@Ben Demo"</text>
+<text x="32" y="102" class="m g">DEMO-1: The export has no header row</text>
+<rect x="20" y="122" width="680" height="42" rx="5" fill="#3c1618"/>
+<text x="32" y="151" class="m" style="fill:#ffb3ad">- assignee: Ana Demo</text>
+<rect x="20" y="168" width="680" height="42" rx="5" fill="#12301c"/>
+<text x="32" y="197" class="m" style="fill:#7ee787">+ assignee: Ben Demo</text>
+<path d="M20 252H206M514 252H700" stroke="#59636e" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="360" y="260" class="s c g">nothing is written yet</text>
+<text x="32" y="314" class="m"><tspan class="g">$</tspan> docket apply 11151e719695</text>
+<g transform="translate(0 42)">
+<text x="32" y="318" class="m">Apply this plan? Type yes:</text>
+<rect x="420" y="288" width="76" height="44" rx="6" fill="#f0c541"/>
+<text x="458" y="318" class="m w c" style="fill:#0d1117">yes</text>
+<path d="M458 332V372H102V398" stroke="#f0c541" stroke-width="3" fill="none"/>
+<path d="M94 396h16l-8 12z" fill="#f0c541"/>
+<rect x="20" y="412" width="164" height="60" rx="8" fill="none" stroke="#f0c541" stroke-width="3"/>
+<text x="102" y="450" class="s c w" fill="#e6edf3">Jira</text>
+<g fill="none" stroke="#59636e" stroke-width="2"><rect x="192" y="412" width="164" height="60" rx="8"/><rect x="364" y="412" width="164" height="60" rx="8"/><rect x="536" y="412" width="164" height="60" rx="8"/></g>
+<g class="s c" fill="#c4ccd4"><text x="274" y="450">Linear</text><text x="446" y="450">Vikunja</text><text x="618" y="450">Kanboard</text></g>
+</g>
+</svg>

@@ -28,7 +28,8 @@ shellcheck install.sh examples/tour/*.sh
 - After a change of the dependencies run `cargo fetch --locked` and `python3 tests/licenses.py --write`.
 - Add a line to [CHANGELOG.md](CHANGELOG.md) when a user can see the change.
 - A part that is not special for trackers belongs to `docket-base`.
-- `docs/layers.svg` is drawn by hand. Change it together with the table in `docs/design.md`.
+- The pictures in `docs` are drawn by hand. Change `docs/architecture.svg` together with `docs/design.md`, and `docs/change.svg` when the output
+  of `plan` or `apply` changes.
 - Do not put a real token, name, issue or address into a test. Use invented data.
 
 ## Add an action
