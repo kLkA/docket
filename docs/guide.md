@@ -803,6 +803,39 @@ server, and you answer for everything else:
 The entry goes by the name of the profile. Whoever can change `~/.config/docket/profiles.yaml` can point this name to another address, so a careful
 program also looks at `account.site` in the plan.
 
+A ready program for this is `candor-confirm` of [candor](https://github.com/kLkA/candor). It shows the plan in a second terminal and asks
+there, so `docket apply` can run without a terminal, for example under an AI agent. Any other program with the exit statuses above does as well,
+and docket does not need candor. After [the installation of candor](https://github.com/kLkA/candor#installation) you make a key once and write
+two settings files:
+
+```sh
+mkdir -p ~/.config/candor ~/.config/docket
+public=$(candor-approve new ~/.config/candor/ana.key)
+echo "{\"approvers\": {\"ana\": \"$public\"}}" > ~/.config/candor/settings.json
+echo "{\"program\": \"$(command -v candor-confirm)\"}" > ~/.config/docket/settings.json
+```
+
+The last line replaces the settings of docket, so change the file by hand if you already have one. Then start this in a second terminal and leave
+it open. Each `docket apply` now asks there:
+
+```sh
+candor-approve wait --key ~/.config/candor/ana.key --as ana
+```
+
+If it does not run, `docket apply` is refused with `not_confirmed` and the reason `nobody waits for plans`. Start it and apply the same plan again.
+
+You can also sign a plan by hand, later or on another computer. For this docket needs the public key in its own settings, under `approvers`:
+
+```json
+{"approvers": {"ana": "EXdFq4tNAuDkrWGCyJLoV8v8xjcEFxYUI8bnHVW6iEs="}}
+```
+
+```sh
+docket --demo plan comment DEMO-1 --text "The fix is in version 1.4." --json > plan.json
+candor-approve sign plan.json --key ~/.config/candor/ana.key --as ana --for 10m > approval.json
+docket --demo apply <hash> --approval approval.json
+```
+
 If `/etc/docket/settings.json` exists, it is used instead of the file in your home folder. There is
 no flag and no variable for another place, so that a script or an agent cannot choose another
 approver with an argument. The file, the program in it and the folders above them must belong to you
