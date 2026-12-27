@@ -26,6 +26,12 @@ impl Secret {
         self.0.is_empty()
     }
 
+    /// Says if the token has a line break or another control character. Such a token could add a line of its own to a header or to the input of
+    /// a program.
+    pub fn has_control(&self) -> bool {
+        self.0.chars().any(char::is_control)
+    }
+
     /// Replaces the token in a text.
     pub fn scrub(&self, text: &str) -> String {
         if self.0.is_empty() {

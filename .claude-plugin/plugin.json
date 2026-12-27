@@ -1,6 +1,6 @@
 {
   "name": "docket",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Read issues in Jira Cloud, Vikunja, Kanboard or Linear, and change them with a plan and a confirmation, with the docket command. Needs the docket program.",
   "author": {
     "name": "kLkA",

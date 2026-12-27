@@ -156,3 +156,22 @@ fn a_trace_without_advice() {
         [r#"{"method":"GET","path":"/","status":429,"took_ms":0,"retry":"after_wait","retry_after_seconds":7}"#, r#"{"method":"GET","path":"/","status":429,"took_ms":0}"#]
     );
 }
+
+/// A source of a program that uses the library can give anything, and a line break would start a header of its own.
+#[test]
+fn a_token_with_a_line_break() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let count = calls.clone();
+    let handler = move |_: &Wire| {
+        count.fetch_add(1, Ordering::SeqCst);
+        Response::status(200)
+    };
+    for bad in ["canary-token\r\nX-Own: 1", "canary-token\n", "canary-token\u{85}"] {
+        let source: TokenSource = Arc::new(move |_| Ok(Secret::new(bad)));
+        let c = Client::new(Config { address: "https://a.example".into(), token: Some(source), transport: Some(Arc::new(Fake(Arc::new(handler.clone())))), ..Config::default() }).unwrap();
+        let e = c.call(&Ctx::background(), &get("/")).unwrap_err();
+        let r = e.refusal().unwrap();
+        assert!(r.code == Code::InvalidInput && r.cause.contains("a line break or another control character") && !r.text().contains("canary"), "{e}");
+    }
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+}

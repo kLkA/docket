@@ -3,6 +3,7 @@ use std::fmt::Write;
 
 const JOINER: char = '\u{200d}';
 const PICTURE: char = '\u{fe0f}';
+const KEYCAP: char = '\u{20e3}';
 
 /// Makes text from a service safe for a terminal. A control character can move the cursor or write to the clipboard, and a character that
 /// nobody can see can hide a part of a text from the person who confirms it. So each one is written as `\x1b` or `\u202e`. New lines and
@@ -41,15 +42,16 @@ pub(crate) fn in_table(table: &[(u32, u32)], c: char) -> bool {
     n < table.len() && table[n].0 <= c
 }
 
-fn symbol(c: char) -> bool {
-    matches!(c, '^' | '`') || c != '\u{fffd}' && in_table(tables::SYMBOL, c)
+/// The few characters are emojis that Unicode does not count as symbols of this kind.
+fn is_picture(c: char) -> bool {
+    matches!(c, '©' | '®' | '™' | '‼' | '⁉' | 'ℹ' | '↔' | '⤴' | '⤵' | '〰' | '〽' | '\u{25fb}'..='\u{25fe}') || c >= '\u{2190}' && c != '\u{fffd}' && in_table(tables::SYMBOL, c)
 }
 
-/// Says if a joiner or a picture sign after `last` is a part of an emoji.
+/// Says if a joiner or a picture sign after `last` is a part of an emoji. After a digit, # or * the sign belongs to a key such as 1️⃣.
 fn in_emoji(last: char, c: char, next: Option<char>) -> bool {
     match c {
-        PICTURE => symbol(last) || last.is_ascii_digit() || "+<=>|~!\"#%&'*,./:;?@\\".contains(last) || in_table(tables::BEFORE_PICTURE, last),
-        JOINER => (symbol(last) || last == PICTURE) && next.is_some_and(symbol),
+        PICTURE => is_picture(last) || matches!(last, '0'..='9' | '#' | '*') && next == Some(KEYCAP),
+        JOINER => (is_picture(last) || last == PICTURE) && next.is_some_and(is_picture),
         _ => false,
     }
 }
@@ -67,6 +69,12 @@ mod tests {
             ("a\u{200d}b", "a\\u200db"),
             ("👍\u{200d}a", "👍\\u200da"),
             ("a\u{fe0f}", "a\\ufe0f"),
+            ("example.\u{fe0f}com/1\u{fe0f}", "example.\\ufe0fcom/1\\ufe0f"),
+            ("^\u{fe0f}`\u{fe0f}#\u{fe0f}´\u{fe0f}°\u{fe0f}", "^\\ufe0f`\\ufe0f#\\ufe0f´\\ufe0f°\\ufe0f"),
+            (
+                "#\u{fe0f}\u{20e3} *\u{fe0f}\u{20e3} ©\u{fe0f} ™\u{fe0f} ‼\u{fe0f} ⁉\u{fe0f} ℹ\u{fe0f} ↔\u{fe0f} ⤴\u{fe0f} 〰\u{fe0f} 〽\u{fe0f} ◻\u{fe0f} ◾\u{fe0f}",
+                "#\u{fe0f}\u{20e3} *\u{fe0f}\u{20e3} ©\u{fe0f} ™\u{fe0f} ‼\u{fe0f} ⁉\u{fe0f} ℹ\u{fe0f} ↔\u{fe0f} ⤴\u{fe0f} 〰\u{fe0f} 〽\u{fe0f} ◻\u{fe0f} ◾\u{fe0f}",
+            ),
             ("👍\u{fe0f}\u{fe0f}", "👍\u{fe0f}\\ufe0f"),
             ("a\u{fe0f}\u{200d}👍", "a\\ufe0f\\u200d👍"),
             ("👍\u{200d}\u{fffd}", "👍\\u200d\u{fffd}"),

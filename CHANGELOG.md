@@ -4,6 +4,15 @@ The form follows [Keep a Changelog](https://keepachangelog.com), and the version
 version can change the API of the library, a command, a flag, an exit status, a JSON field or the form of the rules file, and this file names each
 change. A patch version does not.
 
+## 0.0.3 - 2026-12-27
+
+- A file whose name has a line break or another control character is refused as an attachment. In Jira such a name could change the form that
+  carries the file.
+- A token with a line break or another control character is refused before it goes into the keychain or into a request. On macOS a second line could
+  have been a second command for the program of the keychain. `docket login` refused such a token before too.
+- The invisible sign that turns a character into a picture is now shown as `\ufe0f` when it does not belong to an emoji, for example inside an
+  address. Plans that were made before stay valid.
+
 ## 0.0.2 - 2026-12-27
 
 - A fourth tracker: Linear, for reading and for every change. `--demo=linear` tries it without an account. The module was built from the public

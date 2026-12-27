@@ -57,6 +57,11 @@ impl Keychain for System {
     }
 
     fn put(&self, ctx: &Ctx, profile: &str, token: &Secret) -> Result<()> {
+        // `security -i` takes each line as a command.
+        if token.has_control() {
+            let cause = "the token has a line break or another control character, so it is not one token";
+            return Err(refuse(Code::InvalidInput, "store the token in the keychain", cause, "copy only the token, and log in again").into());
+        }
         // The token goes through the standard input, because other users can see the arguments of a process.
         let (program, (stored, _)) = if self.mac {
             let quoted = token.reveal().replace('\\', r"\\").replace('"', r#"\""#);
@@ -132,6 +137,16 @@ esac
                 k.remove("home").unwrap(); // the second time there is nothing left
             }
             assert!(k.get("home")(&ctx).is_err());
+        }
+        // A second line would be a second command for `security -i`.
+        for bad in ["a-token\ndelete-keychain x", "a-token\r", "a-token\x1b[2K", "a-token\u{85}"] {
+            for mac in [true, false] {
+                let _ = std::fs::remove_file(dir.join("in"));
+                let e = System { mac }.put(&ctx, "home", &Secret::new(bad)).unwrap_err();
+                let r = e.refusal().unwrap();
+                assert!(r.code == Code::InvalidInput && r.cause.contains("a line break or another control character") && !r.text().contains("a-token"), "{e}");
+                assert!(!dir.join("in").exists() && !dir.join("token").exists(), "the token went to a program");
+            }
         }
         let args = std::fs::read_to_string(dir.join("args")).unwrap();
         assert!(args.contains("-i") && args.contains("store") && !args.contains("signs"), "the token is an argument: {args}");

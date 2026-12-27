@@ -11,7 +11,7 @@ built from its documentation and was not yet tried on a real workspace: say this
 
 ## The program
 
-This skill only describes the program, and it needs `docket` v0.0.2 or later. `docket --version` prints the version. The skill can be
+This skill only describes the program, and it needs `docket` v0.0.3 or later. `docket --version` prints the version. The skill can be
 updated without the program, so compare them before the first use in a session.
 
 - **`docket` is not found:** tell the user, and give the command from <https://github.com/kLkA/docket#installation>. It works on macOS and Linux:

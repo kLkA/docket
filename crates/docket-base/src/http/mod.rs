@@ -310,6 +310,10 @@ impl Client {
             // The text of an unknown error can hold a secret.
             None => refuse(Code::TokenMissing, "get the token", "the source of the token failed", "correct the source of the token").of(&self.service),
         })?;
+        if token.has_control() {
+            let cause = "the token has a line break or another control character, so it is not one token";
+            return Err(refuse(Code::InvalidInput, "get the token", cause, "check what the source of the token gives").of(&self.service).into());
+        }
         if token.reveal().len() < MIN_TOKEN {
             let cause = format!("the token has fewer than {MIN_TOKEN} characters, so it is not a whole token");
             return Err(refuse(Code::InvalidInput, "get the token", cause, "check what the source of the token gives").of(&self.service).into());

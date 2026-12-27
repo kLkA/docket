@@ -37,8 +37,10 @@ jobs:
     needs: check
     strategy:
       matrix:
-        include: # each program is built and started on its own kind of computer
-          - { target: aarch64-apple-darwin, os: macos-26 }
+        # GitHub often has no free computer with Apple Silicon and cancels the job after a wait, so the program for it is built on an Intel Mac,
+        # which cannot start it. Every other program is built and started on its own kind of computer.
+        include:
+          - { target: aarch64-apple-darwin, os: macos-26-intel }
           - { target: x86_64-apple-darwin, os: macos-26-intel }
           - { target: x86_64-unknown-linux-musl, os: ubuntu-26.04 }
           - { target: aarch64-unknown-linux-musl, os: ubuntu-26.04-arm }
@@ -62,7 +64,13 @@ jobs:
         run: |
           headers=$(readelf --program-headers "target/$TARGET/release/docket")
           if grep INTERP <<< "$headers"; then exit 1; fi
+      - name: The program is for Apple Silicon and has the signature that macOS needs there
+        if: matrix.target == 'aarch64-apple-darwin'
+        run: |
+          test "$(lipo -archs "target/$TARGET/release/docket")" = arm64
+          codesign --verify --verbose "target/$TARGET/release/docket"
       - name: The program starts and knows its version
+        if: matrix.target != 'aarch64-apple-darwin'
         run: |
           answer=$("target/$TARGET/release/docket" version)
           echo "$answer"

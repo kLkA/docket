@@ -544,6 +544,26 @@ fn an_attachment() {
     want(c.apply(&ctx(), &p), Code::AlreadyApplied);
 }
 
+/// The person who confirms sees where the write goes and as whom, and the whole text of it.
+#[test]
+fn a_plan_names_its_profile_and_its_site() {
+    let c = Client::new(Arc::new(Service::new(Server::new().config("full")).unwrap()), docket_core::Config { profile: "work".into(), ..Default::default() }).unwrap();
+    let long = "roses ".repeat(5000) + "end";
+    let text = c.plan_comment(&ctx(), "DEMO-1", &long).unwrap().text();
+    for part in [&format!("  as:          Ana Demo (user acc-ana) at {SITE}\n"), "  target:      DEMO-1: ", "(profile work)\n", &long] {
+        assert!(text.contains(part), "no {part:.80} in {text:.600}");
+    }
+}
+
+/// The core refuses such a name. The module keeps it inside the header also for another caller.
+#[test]
+fn a_line_break_in_the_name_of_a_file() {
+    let s = Server::new();
+    let j = Service::new(s.config("full")).unwrap();
+    Attacher::attach(&j, &ctx(), "DEMO-1", "a\r\nX-Own: \"1\"\r\n\r\nb.txt", b"one").unwrap();
+    assert_eq!(s.attachments("DEMO-1"), BTreeMap::from([("a%0D%0AX-Own: \"1\"%0D%0A%0D%0Ab.txt".into(), "one".into())]));
+}
+
 /// A link must not show a harmless name for another file.
 #[test]
 fn an_attachment_behind_a_link() {
@@ -572,6 +592,12 @@ fn an_attachment_is_refused() {
     let big = file("big", vec![b'x'; MAX_ATTACHMENT as usize + 1]);
     let hidden = file("a\u{202e}txt.exe", b"x".to_vec());
     let here = dir.to_string_lossy().into_owned();
+    // A line break could add a header of its own to the form.
+    for name in ["a\nb.txt", "a\rb.txt", "a\tb.txt", "a\u{85}b.txt", "a\x1bb.txt"] {
+        let s = Server::new();
+        let r = want(client(&s, "full", true).plan_attach(&ctx(), "DEMO-1", &file(name, b"x".to_vec())), Code::InvalidInput);
+        assert!(r.cause.contains("a line break or another control character") && s.writes() == 0, "{name:?}: {}", r.cause);
+    }
     for (account, key, path, limit, code) in [
         ("reader", "DEMO-1", &small, 0, Code::MissingPermission),
         ("guest", "DEMO-1", &small, 0, Code::NotVisibleOrNotFound),

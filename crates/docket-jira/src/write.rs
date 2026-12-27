@@ -220,7 +220,7 @@ impl Attacher for Service {
 
     fn attach(&self, ctx: &Ctx, key: &str, name: &str, data: &[u8]) -> Result<String> {
         let mark = hash::random_text();
-        let file = name.replace('\\', "\\\\").replace('"', "\\\"");
+        let file = name.replace('\\', "\\\\").replace('"', "\\\"").replace('\r', "%0D").replace('\n', "%0A");
         let mut body = format!("--{mark}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{file}\"\r\nContent-Type: application/octet-stream\r\n\r\n").into_bytes();
         body.extend_from_slice(data);
         body.extend_from_slice(format!("\r\n--{mark}--\r\n").as_bytes());

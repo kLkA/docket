@@ -1173,14 +1173,14 @@ curl -fsSL https://raw.githubusercontent.com/kLkA/docket/main/install.sh | sh
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kLkA/docket/main/install.sh |
-  DOCKET_VERSION=0.0.2 DOCKET_INSTALL_DIR="$HOME/bin" sh
+  DOCKET_VERSION=0.0.3 DOCKET_INSTALL_DIR="$HOME/bin" sh
 ```
 
 The installer stops if the checksum of the download is wrong. With the command line tool of GitHub you can also check that
 an archive from the [releases page](https://github.com/kLkA/docket/releases) was built from this repository:
 
 ```sh
-gh attestation verify docket-0.0.2-aarch64-apple-darwin.tar.gz --repo kLkA/docket
+gh attestation verify docket-0.0.3-aarch64-apple-darwin.tar.gz --repo kLkA/docket
 ```
 
 If you installed with cargo, run `cargo install --git https://github.com/kLkA/docket docket` again.

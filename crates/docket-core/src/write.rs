@@ -454,6 +454,9 @@ impl Client {
             return self.wrong(tried, format!("{path} is not a regular file"), "give the path of one file");
         }
         let name = path.rsplit('/').next().unwrap_or(path);
+        if name.chars().any(char::is_control) {
+            return self.wrong(tried, "the name of the file has a line break or another control character", "rename the file");
+        }
         if clean(name) != name {
             return self.wrong(tried, "the name of the file has characters that nobody can see", "rename the file");
         }
