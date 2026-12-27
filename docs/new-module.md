@@ -70,17 +70,17 @@ Each ability is a small trait. `Service` has a function for each one, and it giv
 
 Leave out what the tracker does not have. The core refuses it before a request, and with a sentence in `lacks` of `info` it can say why.
 
-| Trait | Commands | Jira | Vikunja | Kanboard |
-|---|---|---|---|---|
-| `Searcher` | `search` | yes | yes | yes |
-| `CommentReader` | `show --comments` | yes | yes | yes |
-| `Historian` | `changelog` | yes | no | no |
-| `Finder` | `find-person` | yes | yes | yes |
-| `ProjectReader` | `project list`, `project show` | yes | yes | yes |
-| `Creator`, `Editor`, `Commenter`, `Mover`, `Linker`, `Attacher` | `plan create`, `set`, `comment`, `move`, `link`, `attach` | yes | yes | yes |
-| `ProjectCreator`, `ProjectEditor`, `ProjectRemover` | `plan project-create`, `project-set`, `project-delete` | yes | yes | yes |
-| `StatusEditor` | `plan status-add`, `status-rename` | no | yes | yes |
-| `FieldReader`, `FieldEditor` | `field list`, `plan field-...` | yes | no | no |
+| Trait | Commands | Jira | Vikunja | Kanboard | Linear |
+|---|---|---|---|---|---|
+| `Searcher` | `search` | yes | yes | yes | yes |
+| `CommentReader` | `show --comments` | yes | yes | yes | yes |
+| `Historian` | `changelog` | yes | no | no | yes |
+| `Finder` | `find-person` | yes | yes | yes | yes |
+| `ProjectReader` | `project list`, `project show` | yes | yes | yes | yes |
+| `Creator`, `Editor`, `Commenter`, `Mover`, `Linker`, `Attacher` | `plan create`, `set`, `comment`, `move`, `link`, `attach` | yes | yes | yes | yes |
+| `ProjectCreator`, `ProjectEditor`, `ProjectRemover` | `plan project-create`, `project-set`, `project-delete` | yes | yes | yes | yes |
+| `StatusEditor` | `plan status-add`, `status-rename` | no | yes | yes | yes |
+| `FieldReader`, `FieldEditor` | `field list`, `plan field-...` | yes | no | no | no |
 
 Two more functions of `Service` are optional. `same_text` says when two texts are the same for the tracker, for example when it stores
 Markdown as HTML. `check_values` refuses a value that the tracker does not take, before the plan is made.
@@ -120,5 +120,5 @@ A fake shows what its author believes. Keep a list of what you checked with a re
 If your module lives in its own repository, write a small program. It makes the service and a client, as
 [in the guide](guide.md#using-the-rust-library), and each command calls one function of the client.
 
-The program `docket` works with the three modules of this repository. To add one to it, put one entry into the table in
+The program `docket` works with the four modules of this repository. To add one to it, put one entry into the table in
 `crates/docket/src/trackers.rs`. The questions of `docket login`, `--demo` and the profiles come from this entry.

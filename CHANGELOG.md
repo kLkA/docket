@@ -4,6 +4,12 @@ The form follows [Keep a Changelog](https://keepachangelog.com), and the version
 version can change the API of the library, a command, a flag, an exit status, a JSON field or the form of the rules file, and this file names each
 change. A patch version does not.
 
+## 0.0.2 - 2026-12-27
+
+- A fourth tracker: Linear, for reading and for every change. `--demo=linear` tries it without an account. The module was built from the public
+  documentation of Linear and was not yet tried on a real workspace; its tests use an invented server. A project of docket is a team there.
+  [The page](docs/trackers/linear.md) names the source of each call and what the documentation does not say.
+
 ## 0.0.1 - 2026-12-27
 
 The first version.

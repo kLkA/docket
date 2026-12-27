@@ -12,7 +12,7 @@ body:
     attributes:
       label: 'Version'
       description: 'What `docket version` prints.'
-      placeholder: 'docket v0.0.1, commit 1234567, rust1.86.0, darwin/arm64'
+      placeholder: 'docket v0.0.2, commit 1234567, rust1.86.0, darwin/arm64'
       render: text
     validations:
       required: true

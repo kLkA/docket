@@ -1,7 +1,7 @@
-# Three trackers: Jira, Vikunja and Kanboard
+# Four trackers: Jira, Vikunja, Kanboard and Linear
 
-docket works with Jira Cloud, [Vikunja](https://vikunja.io) and [Kanboard](https://kanboard.org) side by side. This page has the
-model that they share and the reasons for the choices. Vikunja and Kanboard are small, free and run in one container.
+docket works with Jira Cloud, [Vikunja](https://vikunja.io), [Kanboard](https://kanboard.org) and [Linear](https://linear.app) side by side. This page has the
+model that they share and the reasons for the choices. The first parts compare Jira, Vikunja and Kanboard, and [part 6](#6-the-fourth-tracker-linear) is about Linear. Vikunja and Kanboard are small, free and run in one container.
 
 The facts come from the documentation, the public source and test servers with Vikunja 2.9.1 and Kanboard 1.2.60.
 
@@ -169,3 +169,27 @@ field names, as a field in Jira, and docket checks the type before it writes. `s
 | Deletion without a rules file | refused | it takes away more than any other plan | a warning in the plan |
 | Kanboard password check, 0.3 s for each call | fewer calls | the server does it | read an issue from a copy, which can be old |
 | Log | always on, 5 files of 1 MB, without texts | the error to look for has happened already | only with a flag |
+
+## 6. The fourth tracker: Linear
+
+This module was built from the public documentation and the public schema of [Linear](https://linear.app). It was not yet tried on a real workspace.
+[Its page](trackers/linear.md) has the source of each call and the open points. This part has only the choices.
+
+| Word of docket | Linear | Reason |
+|---|---|---|
+| **Project** | team | The key `ENG-123` starts with the key of the team, and each team has its own statuses. The core reads the project from the key, and rules for statuses belong to a project. A project of Linear can belong to several teams, an issue can have none, and it is in no key |
+| **Field** `linear_project` | project | The word "project" is taken. A plan that shows "project" twice would confuse a person |
+| **State** | status of the team, by its id | A move is `issueUpdate` with `stateId`. The documentation names no limits for a move, so docket offers all other statuses |
+| **Priority** | a name and no number | In Linear 1 is the highest and 0 is none. In Vikunja a higher number is more urgent. A name cannot be read in the wrong way |
+| **Address** | `https://linear.app/<workspace>` | The API has one address for all workspaces. With that address two workspaces would look like the same profile, and a key of the wrong one would not be found |
+
+- **The permissions of a key are a setting.** Every other module asks the tracker. Linear has no call for it, and a plan should say before the write
+  that a right is missing. So the person can name them at the login. Without them the answer is "unknown", and never "yes".
+- **A mutation with `success: true` counts as done**, also when the answer has errors, because then only the reading of the result failed. An error of the
+  service or an unknown one is `outcome_unknown`.
+- **No duplicate link.** `issueRelationCreate` with `duplicate` closes the issue. A plan shows only the link, so it would do more than it shows.
+- **No second link between two issues.** Linear replaces a link that is in conflict with the new one, and the documentation does not say which ones are.
+- **A label is not made.** In Vikunja docket makes a missing one. In Linear a new label can appear in the whole workspace and needs a right of its own.
+- **A file takes three requests.** Only the last one changes the issue, so a plan that ends half done leaves the issue as it was.
+- **The fake checks the names.** There is no real server to test against, so the fake server has a part of the schema and refuses a field, an argument or a type that is
+  not in it, and a query that costs too much. It cannot show that the real answers look like its own.

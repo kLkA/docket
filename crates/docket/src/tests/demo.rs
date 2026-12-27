@@ -59,15 +59,33 @@ fn an_unknown_plan() {
 
 #[test]
 fn the_demo_of_each_tracker() {
-    for demo in ["--demo", "--demo=vikunja", "--demo=kanboard"] {
+    for demo in ["--demo", "--demo=vikunja", "--demo=kanboard", "--demo=linear"] {
         for args in [&["project", "list"][..], &["check"]] {
             assert_eq!(alone(&[&[demo], args].concat()).0, 0, "{demo} {args:?}");
         }
     }
+    let (code, _, err) = alone(&["--demo=linear", "fields"]);
+    assert!(code == Code::ServiceRefused.exit() && err.contains("Linear has no custom fields"), "{err}");
+    let (code, _, err) = alone(&["--demo=linear-busy", "check"]);
+    assert!(code == Code::RateLimited.exit() && err.contains("too many calls"), "{err}");
     for (args, cause) in [(&["fields"][..], "has no custom fields"), (&["check", "--need", "changelog"], "Vikunja keeps no history of a task")] {
         let (code, _, err) = alone(&[&["--demo=vikunja"], args].concat());
         assert!(code == Code::ServiceRefused.exit() && err.contains(cause), "{err}");
     }
+}
+
+/// A workspace of Linear has its own address, and the API has one address for all. This test makes no request.
+#[test]
+fn the_login_of_linear() {
+    let open = |permissions: &str| {
+        let options = BTreeMap::from([("permissions".to_string(), permissions.to_string())]);
+        let t = crate::trackers::named("linear").unwrap();
+        (t.open)(crate::trackers::Settings { address: "https://linear.app/example".into(), token: Some(docket_base::no_token()), options, ..Default::default() })
+    };
+    for permissions in ["", "full", "read,issues:create"] {
+        assert_eq!(open(permissions).ok().unwrap().service.endpoint(), "https://api.linear.app");
+    }
+    assert_eq!(open("read,everything").err().unwrap().code(), Some(Code::InvalidInput));
 }
 
 #[test]

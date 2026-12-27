@@ -1,6 +1,6 @@
 # Design
 
-This page says how docket is built and why. What the three trackers share is in
+This page says how docket is built and why. What the four trackers share is in
 [design-second-tracker.md](design-second-tracker.md).
 
 ## The rules
@@ -22,7 +22,7 @@ This page says how docket is built and why. What the three trackers share is in
 | Layer | Its work | What it does not know |
 |---|---|---|
 | the command, `docket` | arguments, settings, text or JSON, exit status | how a change is checked or written |
-| a module: `docket-jira`, `docket-vikunja`, `docket-kanboard` | requests to one tracker, and what each answer means | rules, plans and questions |
+| a module: `docket-jira`, `docket-vikunja`, `docket-kanboard`, `docket-linear` | requests to one tracker, and what each answer means | rules, plans and questions |
 | the core, `docket-core` | what an issue is, the rules of a project, what a plan shows, the comparison after a write | which service it works with |
 | the base, `docket-base` | the plan and its hash, the yes, the single run, the form of a refusal, the HTTP client | what an issue is |
 
@@ -35,7 +35,7 @@ Each layer is a crate in the folder `crates`. Each module has a fake of its trac
 - **Small traits and no large one.** `Service` has a function for each ability, such as `mover`, and a module that has the ability gives
   its trait there. A single function for every write would hide what a module can do.
 - **One function that writes is one request.** So a plan cannot end half done.
-- **The tests of a module are the contract.** The invented service and the three trackers pass the same ones. The invented service has another form of
+- **The tests of a module are the contract.** The invented service and the four trackers pass the same ones. The invented service has another form of
   keys, statuses, labels and fields, and it has no attachments.
 
 ## A write, step by step
@@ -133,6 +133,9 @@ This protects from mistakes and from a program that follows the rules. It does n
   error there would lead to a second write.
 
 ## Not verified
+
+This part is about Jira. The module for Linear was built from the documentation and was not yet tried on a real workspace at all;
+[its page](trackers/linear.md#what-the-documentation-does-not-say) has the open points.
 
 The fake follows the public documentation. Reading (`show`, `search`, `changelog` and `check`) was tried on one real site of Jira Cloud, on
 28 issues. No write was ever made on a real site. The two answers that come from

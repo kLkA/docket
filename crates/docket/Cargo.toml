@@ -14,6 +14,7 @@ docket-core.workspace = true
 docket-jira = { workspace = true, features = ["fake"] }
 docket-vikunja = { workspace = true, features = ["fake"] }
 docket-kanboard = { workspace = true, features = ["fake"] }
+docket-linear = { workspace = true, features = ["fake"] }
 libc.workspace = true
 
 [dev-dependencies]

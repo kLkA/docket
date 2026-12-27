@@ -43,6 +43,7 @@ fn login_through_a_host() {
     let m = h.open("", &[("address", s.url(), "a folder")]);
     is(&m, "step", "tracker");
     is(&q(&m).get("options").list()[0], "title", "Jira Cloud");
+    assert_eq!(q(&m).get("options").list().iter().map(|o| o.get("title").text()).collect::<Vec<_>>(), ["Jira Cloud", "Vikunja", "Kanboard", "Linear"]);
     assert_eq!(m.get("of").int(), Some(4));
     let m = h.answer("tracker", &[("tracker", "jira")]);
     is(&m, "title", "Connect Jira Cloud");

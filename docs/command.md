@@ -69,7 +69,7 @@ The fields depend on the tracker, and `docket show` lists them. In Jira they are
 and the custom fields that have a [name](guide.md#custom-fields). `components`, `fix_versions` and `affects_versions` take several values. A person is an
 account id, `me`, or a name after `@`. An empty value clears a field. `plan comment` and
 `plan edit-comment` also take `--text-file FILE` (`-` is standard input), and `plan create` and `plan set` take
-`--description-file FILE`, so a long text is not in the list of processes. Texts use the format of the tracker: wiki format in Jira, Markdown in Vikunja and Kanboard.
+`--description-file FILE`, so a long text is not in the list of processes. Texts use the format of the tracker: wiki format in Jira, Markdown in Vikunja, Kanboard and Linear.
 
 Every command that works with a tracker takes `--profile NAME`; see [Profiles](guide.md#profiles). Flags for every command: `--json`, `--trace`, `--timeout`, `--state-dir`, `--plan-life`, `--demo`. A
 plan works for one hour; `--plan-life 8h` changes it, and in the library `Config::plans`. `docket --help`

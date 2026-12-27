@@ -1,16 +1,17 @@
 ---
 name: docket
-description: Read issues in Jira Cloud, Vikunja or Kanboard, and comment, change, move, link, assign or create an issue or attach a file with the docket command. Use when the user wants something from or in an issue of one of these trackers, or to set up docket.
+description: Read issues in Jira Cloud, Vikunja, Kanboard or Linear, and comment, change, move, link, assign or create an issue or attach a file with the docket command. Use when the user wants something from or in an issue of one of these trackers, or to set up docket.
 ---
 
 # docket
 
-`docket` reads issues of Jira Cloud, Vikunja and Kanboard, and changes them with a plan that a person confirms. `docket --help` lists the commands, and
+`docket` reads issues of Jira Cloud, Vikunja, Kanboard and Linear, and changes them with a plan that a person confirms. The module for Linear was
+built from its documentation and was not yet tried on a real workspace: say this to the user before the first change there. `docket --help` lists the commands, and
 `docket <command> --help` shows one with an example and runs nothing.
 
 ## The program
 
-This skill only describes the program, and it needs `docket` v0.0.1 or later. `docket --version` prints the version. The skill can be
+This skill only describes the program, and it needs `docket` v0.0.2 or later. `docket --version` prints the version. The skill can be
 updated without the program, so compare them before the first use in a session.
 
 - **`docket` is not found:** tell the user, and give the command from <https://github.com/kLkA/docket#installation>. It works on macOS and Linux:
@@ -44,11 +45,12 @@ For "set up docket". The setup ends with the output of `docket check` that the u
 1. **Check.** Run `docket --version`. When the program is missing or old, see *The program*. Then `docket --demo check --project DEMO` shows that it
    runs, without an account.
 2. **Look for a profile.** `docket status` lists them. When the right one works, go to step 5.
-3. **Ask, all at once:** the tracker (Jira Cloud, Vikunja or Kanboard), its address, for Jira the e-mail and for Kanboard the user name, a short name
+3. **Ask, all at once:** the tracker (Jira Cloud, Vikunja, Kanboard or Linear), its address, for Jira the e-mail and for Kanboard the user name, a short name
    for the profile, and the key of one project.
 4. **The login is the work of the user**, because it asks for the token. Give them the command to run in their own terminal, not through you, and
    say where the token comes from: Jira <https://id.atlassian.com/manage-profile/security/api-tokens>, Vikunja *Settings, API Tokens*, Kanboard *My
-   profile, API*. Wait until they say that it is done:
+   profile, API*, Linear <https://linear.app/settings/account/security>. For Linear the address is `https://linear.app/<workspace>`, and
+   `--option permissions=read,write` names what the key may do. Wait until they say that it is done:
 
    ```sh
    docket login work --tracker jira --address https://example.atlassian.net --account you@example.com
@@ -109,7 +111,7 @@ plan: jira add_comment (nothing is written yet)
 ```
 
 The other plans are `plan create`, `plan set`, `plan move`, `plan assign`, `plan link`, `plan edit-comment` and `plan attach`,
-and for projects `plan project-create`, `plan project-set`, `plan status-add` and `plan status-rename`. Vikunja and Kanboard have no issue types, so
+and for projects `plan project-create`, `plan project-set`, `plan status-add` and `plan status-rename`. Vikunja, Kanboard and Linear have no issue types, so
 `plan create GARDEN title=...` takes none there.
 The title of an issue is the field `title`. When `show` says that a move needs a value, give it with the move:
 `plan move DEMO-1 Done resolution=Fixed`. A field with several values has a pair for each: `components=Export components=Import`.

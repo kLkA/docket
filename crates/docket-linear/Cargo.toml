@@ -1,0 +1,20 @@
+[package]
+name = "docket-linear"
+description = "The module of docket for Linear"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# The fake server of Linear, for the tests and for the demo.
+fake = ["docket-base/fake"]
+
+[dependencies]
+docket-base.workspace = true
+docket-core.workspace = true
+
+[dev-dependencies]
+docket-linear = { path = ".", features = ["fake"] }
+docket-core = { workspace = true, features = ["fake"] }

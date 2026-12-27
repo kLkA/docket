@@ -4,7 +4,7 @@ This guide goes through everything `docket` can do, one task at a time. It assum
 [installed](../README.md#installation) and that you know a shell and your tracker.
 
 The examples with output use `--demo`, which talks to a small invented Jira inside the program
-instead of your tracker. `--demo=vikunja` and `--demo=kanboard` do the same for the other two. You can type them as they are. The fake has a project `DEMO` with two issues,
+instead of your tracker. `--demo=vikunja`, `--demo=kanboard` and `--demo=linear` do the same for the other three. You can type them as they are. The fake has a project `DEMO` with two issues,
 and it starts fresh with each command, so a change is gone when the command ends. The hashes and
 times in your output will differ from the ones here.
 
@@ -46,7 +46,8 @@ docket login
 ```
 
 It asks for the tracker, its address, for Jira and Kanboard your account, and the token. The page of your tracker says where
-you make the token: [Jira](trackers/jira.md), [Vikunja](trackers/vikunja.md), [Kanboard](trackers/kanboard.md). You
+you make the token: [Jira](trackers/jira.md), [Vikunja](trackers/vikunja.md), [Kanboard](trackers/kanboard.md), [Linear](trackers/linear.md).
+The module for Linear was built from its documentation and was not yet tried on a real workspace. You
 see nothing while you paste it. `docket` then reads your account with the token and saves the login only if that worked. If
 the token is refused, it asks again.
 
@@ -194,7 +195,7 @@ docket plan project-create GARDEN title="The garden" description="Roses and bean
 docket plan project-set GARDEN title="The garden behind the house"
 ```
 
-In Vikunja and Kanboard the statuses are the columns of a board, and you can add and rename them:
+In Vikunja and Kanboard the statuses are the columns of a board, and in Linear they belong to a team. You can add and rename them:
 
 ```sh
 docket plan status-add GARDEN "In Review"
@@ -1041,7 +1042,7 @@ fn main() -> Result<()> {
 ```
 
 `docket-core` has the client and everything about issues and rules. `docket-base` has the plans, the confirmation and the
-refusals. The trackers are `docket-jira`, `docket-vikunja` and `docket-kanboard`. The table in
+refusals. The trackers are `docket-jira`, `docket-vikunja`, `docket-kanboard` and `docket-linear`. The table in
 [command.md](command.md) names the function for each command.
 
 `confirm` is called for every plan before the write and decides whether it may go ahead. It can be a `ConfirmTerminal`, a
@@ -1112,8 +1113,8 @@ the command line they are `--demo=reader` and so on.
 
 ## Other trackers
 
-The code for a tracker is a crate of its own, and there are three: `docket-jira`, `docket-vikunja` and `docket-kanboard`.
-If you write one for another tracker, the library works with it without a change. The command knows only these three, so you
+The code for a tracker is a crate of its own, and there are four: `docket-jira`, `docket-vikunja`, `docket-kanboard` and `docket-linear`.
+If you write one for another tracker, the library works with it without a change. The command knows only these four, so you
 also need a small program. [Write a module](new-module.md) has the steps.
 
 ## Files on your computer
@@ -1172,14 +1173,14 @@ curl -fsSL https://raw.githubusercontent.com/kLkA/docket/main/install.sh | sh
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kLkA/docket/main/install.sh |
-  DOCKET_VERSION=0.0.1 DOCKET_INSTALL_DIR="$HOME/bin" sh
+  DOCKET_VERSION=0.0.2 DOCKET_INSTALL_DIR="$HOME/bin" sh
 ```
 
 The installer stops if the checksum of the download is wrong. With the command line tool of GitHub you can also check that
 an archive from the [releases page](https://github.com/kLkA/docket/releases) was built from this repository:
 
 ```sh
-gh attestation verify docket-0.0.1-aarch64-apple-darwin.tar.gz --repo kLkA/docket
+gh attestation verify docket-0.0.2-aarch64-apple-darwin.tar.gz --repo kLkA/docket
 ```
 
 If you installed with cargo, run `cargo install --git https://github.com/kLkA/docket docket` again.

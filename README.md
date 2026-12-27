@@ -5,7 +5,9 @@
 
 docket is a command and a Rust library for reading and changing tasks in a task tracker, from a terminal,
 a script or an AI agent. It works with [Jira Cloud](docs/trackers/jira.md),
-[Vikunja](docs/trackers/vikunja.md) and [Kanboard](docs/trackers/kanboard.md).
+[Vikunja](docs/trackers/vikunja.md), [Kanboard](docs/trackers/kanboard.md) and
+[Linear](docs/trackers/linear.md). The module for Linear was built from the public documentation and was not
+yet tried on a real workspace.
 
 * [User guide](docs/guide.md)
 * [Command reference](docs/command.md)
@@ -188,7 +190,8 @@ The guide has [more about the library](docs/guide.md#using-the-rust-library). A 
 This is an early version. It was first written in Go and then moved to Rust. The Go program was tried on a real
 Vikunja and a real Kanboard with [examples/tour](examples/tour/README.md), which uses nearly every command. The
 Rust program has only been tested against the invented servers so far. On a real Jira site the Go program was only used
-for reading.
+for reading. The module for Linear was built
+from the public documentation, and nothing of it was tried on a real workspace yet.
 
 One plan is one change, so docket is the wrong tool for hundreds of tasks at once. It deletes projects and
 custom fields if your rules allow it, but no tasks and no comments, and it does not log work.
@@ -208,4 +211,4 @@ together and why. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 MIT. The licenses of the dependencies are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
-docket is not affiliated with Atlassian, Vikunja or Kanboard. Jira is a trademark of Atlassian.
+docket is not affiliated with Atlassian, Vikunja, Kanboard or Linear. Jira is a trademark of Atlassian.

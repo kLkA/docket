@@ -133,6 +133,27 @@ pub static TRACKERS: &[Tracker] = &[
             Ok(Opened::new(docket_kanboard::Service::new(cfg)?))
         },
     },
+    Tracker {
+        name: "linear",
+        title: "Linear",
+        address: "https://linear.app/example",
+        account: "",
+        token: "A personal API key of Linear, from Settings, Account, Security & access",
+        token_url: "https://linear.app/settings/account/security",
+        options: &["permissions"],
+        files: &[],
+        open: |s| {
+            let named = s.option("permissions");
+            let permissions = if named.is_empty() { vec![] } else { named.split(',').map(String::from).collect() };
+            let cfg = docket_linear::Config { address: s.address, token: s.token, permissions, trace: s.trace, read_only: s.read_only, ..Default::default() };
+            Ok(Opened::new(docket_linear::Service::new(cfg)?))
+        },
+        demos: docket_linear::fake::ACCOUNTS,
+        demo: |account, s| {
+            let cfg = docket_linear::Config { trace: s.trace, read_only: s.read_only, ..docket_linear::fake::Server::new().config(account) };
+            Ok(Opened::new(docket_linear::Service::new(cfg)?))
+        },
+    },
 ];
 
 pub fn named(name: &str) -> Option<&'static Tracker> {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "docket",
-  "version": "0.0.1",
-  "description": "Read issues in Jira Cloud, Vikunja or Kanboard, and change them with a plan and a confirmation, with the docket command. Needs the docket program.",
+  "version": "0.0.2",
+  "description": "Read issues in Jira Cloud, Vikunja, Kanboard or Linear, and change them with a plan and a confirmation, with the docket command. Needs the docket program.",
   "author": {
     "name": "kLkA",
     "url": "https://github.com/kLkA"
@@ -14,6 +14,7 @@
     "jira",
     "vikunja",
     "kanboard",
+    "linear",
     "issues",
     "tracker",
     "command-line"

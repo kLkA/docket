@@ -1,6 +1,6 @@
 {
   "name": "docket",
-  "description": "The docket plugin: issues in Jira Cloud, Vikunja and Kanboard",
+  "description": "The docket plugin: issues in Jira Cloud, Vikunja, Kanboard and Linear",
   "owner": {
     "name": "kLkA",
     "url": "https://github.com/kLkA"
@@ -9,7 +9,7 @@
     {
       "name": "docket",
       "source": "./",
-      "description": "Read issues in Jira Cloud, Vikunja or Kanboard, and change them with a plan and a confirmation, with the docket command. Needs the docket program."
+      "description": "Read issues in Jira Cloud, Vikunja, Kanboard or Linear, and change them with a plan and a confirmation, with the docket command. Needs the docket program."
     }
   ]
 }
