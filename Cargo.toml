@@ -25,7 +25,7 @@ ureq = { version = "3.6", default-features = false, features = ["rustls-no-provi
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 ring = "0.17"
 libc = "0.2"
-yaml-rust2 = { version = "0.10", default-features = false }
+yaml-rust2 = { version = "0.13", default-features = false }
 
 # A changed line costs seconds: dev and fast are incremental, and only the release looks at the whole program.
 [profile.dev]
