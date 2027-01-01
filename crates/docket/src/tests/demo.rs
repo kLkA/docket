@@ -307,7 +307,9 @@ fn completion_in_each_shell() {
                 done => done.unwrap(),
             };
             let (out, err) = (String::from_utf8(done.stdout).unwrap(), String::from_utf8_lossy(&done.stderr));
-            let mut got: Vec<&str> = out.lines().collect();
+            // fish 4 also offers words that only hold the typed letters in their order, such as --plan-life for --f.
+            let typed = line.rsplit(' ').next().unwrap();
+            let mut got: Vec<&str> = out.lines().filter(|word| shell != "fish" || word.starts_with(typed)).collect();
             got.sort_unstable();
             assert!(got.join(" ") == want && err.is_empty(), "{shell} {line:?}: {got:?} {err}");
         }
