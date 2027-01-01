@@ -21,6 +21,8 @@ shellcheck install.sh examples/tour/*.sh
 - [examples/tour](examples/tour/README.md) is a script that runs nearly every command. Use it to try a change on a server for tests.
 - The core and the base know no service, also not in a comment.
 - A new ability of the core needs a test in `docket_core::testing::contract`, so every module has to pass it.
+- The tests of the completion ask bash, zsh and fish, and skip a shell that is not installed. `REQUIRE_SHELLS=1` makes that a
+  failure, as in CI.
 - The examples in the documents are real output. `tests/documents.py` runs them and names each difference. It also checks the links, the
   version, the commands and the Rust code in the documents.
 - The version stands in `Cargo.toml`, once for all crates. `tests/documents.py` names the other files that must follow. The plugin of the AI

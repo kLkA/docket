@@ -161,6 +161,9 @@ fn version() {
         assert!(code == 0 && err.is_empty() && out.starts_with(&format!("docket v{}, ", docket_core::VERSION)) && out.matches('\n').count() == 1, "{out}");
     }
     let v = json::parse(&alone(&["version", "--json"]).1).unwrap();
+    // Without a command it prints the help.
+    assert_eq!(alone(&[]), alone(&["--help"]));
+    assert_eq!(alone(&[]).0, 0);
     assert!(["version", "rust", "os", "arch"].iter().all(|key| !v.get(key).text().is_empty()), "{v:?}");
 }
 
@@ -272,20 +275,42 @@ fn every_command_explains_itself() {
     }
 }
 
+const BASH: &str = r#"source "$1"; shift
+COMP_WORDS=("$@"); COMP_CWORD=$(($# - 1))
+_docket
+[[ ${#COMPREPLY[@]} -eq 0 ]] || printf '%s\n' "${COMPREPLY[@]}""#;
+
+/// The functions of the completion system print their words here, so no terminal is needed.
+const ZSH: &str = r#"compdef() { function=$1 }
+_describe() { [[ $1 == -o ]] && shift; local item; for item in "${(@P)2}"; do item=${item%%:*}; [[ $item == ${words[CURRENT]}* ]] && print -r -- $item; done }
+_files() { local file; for file in ${words[CURRENT]}*(N); do print -r -- $file; done }
+_message() { }
+source "$1"; shift
+words=("$@"); CURRENT=$#
+$function; true"#;
+
+const FISH: &str = r"source $argv[1]; complete -C (string join ' ' -- $argv[2..-1]) | string split -f1 \t; true";
+
+/// Asks the real shells. One that is not installed is skipped, and with REQUIRE_SHELLS=1, as in CI, it is a failure.
 #[test]
-fn completion_in_a_shell() {
-    let script = alone(&["completion", "bash"]).1;
-    for (line, want) in [
-        ("docket pl", "plan plans"),
-        ("docket plan st", "status-add status-rename"),
-        ("docket show --com", "--comments"),
-        ("docket --demo log --f", "--failed"),
-        ("docket completion ", "bash zsh fish"),
-    ] {
-        let words: String = line.split(' ').map(|w| format!("'{w}' ")).collect();
-        let test = format!("{script}\nCOMP_WORDS=({words}); COMP_CWORD=$((${{#COMP_WORDS[@]}}-1)); _docket; echo \"${{COMPREPLY[*]}}\"");
-        let out = std::process::Command::new("/bin/bash").args(["-c", &test]).output().unwrap();
-        assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), want, "{line}: {}", String::from_utf8_lossy(&out.stderr));
+fn completion_in_each_shell() {
+    let script = folder().join("script");
+    for (shell, options) in [("bash", &["--noprofile", "--norc", "-c", BASH, "bash"][..]), ("zsh", &["-f", "-c", ZSH, "zsh"]), ("fish", &["--no-config", "-c", FISH])] {
+        std::fs::write(&script, alone(&["completion", shell]).1).unwrap();
+        for (line, want) in [("pl", "plan plans"), ("plan st", "status-add status-rename"), ("show --com", "--comments"), ("--demo log --f", "--failed"), ("completion ", "bash fish zsh")] {
+            let words = ["docket"].into_iter().chain(line.split(' '));
+            let done = match std::process::Command::new(shell).args(options).arg(&script).args(words).output() {
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                    assert!(std::env::var_os("REQUIRE_SHELLS").is_none_or(|v| v.is_empty()), "{shell} is missing");
+                    break;
+                }
+                done => done.unwrap(),
+            };
+            let (out, err) = (String::from_utf8(done.stdout).unwrap(), String::from_utf8_lossy(&done.stderr));
+            let mut got: Vec<&str> = out.lines().collect();
+            got.sort_unstable();
+            assert!(got.join(" ") == want && err.is_empty(), "{shell} {line:?}: {got:?} {err}");
+        }
     }
     assert_eq!(alone(&["completion", "tcsh"]).0, 2);
 }

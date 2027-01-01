@@ -925,7 +925,7 @@ whether it makes sense to call again. The exit status belongs to the code:
 
 | Status | Code | When |
 |---|---|---|
-| 0 | | it worked |
+| 0 | | it worked; a call without a command prints the help |
 | 1 | | a failure on your computer, such as a full disk |
 | 2 | `invalid_input` | wrong arguments, a wrong query, a transition that is not offered, a needed field that is empty |
 | 10 | `token_missing` | no token is set |
